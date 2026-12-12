@@ -2,1053 +2,72 @@
 import '/flutter_flow/flutter_flow_theme.dart';
 import '/flutter_flow/flutter_flow_util.dart';
 import '/custom_code/widgets/index.dart'; // Imports other custom widgets
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide RepeatMode;
 // Begin custom widget code
 // DO NOT REMOVE OR MODIFY THE CODE ABOVE!
 
+import 'dart:async';
+import 'dart:ui' as ui;
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/services.dart';
-import 'dart:convert';
+import 'package:purchases_flutter/purchases_flutter.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-// Full Airbus FCOM Dataset - Complete & Unabridged Dataset for Pilots
-// (تم الاحتفاظ بجميع الاختصارات دون حذف أي حرف كما طلبت)
-final List<Map<String, String>> airbusData = [
-  {"abbr": r"A>B", "term": r"A is greater than B"},
-  {"abbr": r"A≥B", "term": r"A is greater than or equal to B"},
-  {"abbr": r"A<B", "term": r"A is less than B"},
-  {"abbr": r"A≤B", "term": r"A is less than or equal to B"},
-  {"abbr": r"A/BRK", "term": r"Autobrake"},
-  {"abbr": r"A/C", "term": r"Aircraft"},
-  {"abbr": r"A/P", "term": r"Autopilot"},
-  {"abbr": r"AP", "term": r"Autopilot"},
-  {"abbr": r"A/S", "term": r"Airspeed"},
-  {"abbr": r"A/SKID", "term": r"Anti-skid"},
-  {"abbr": r"A/THR", "term": r"Auto Thrust"},
-  {"abbr": r"AA", "term": r"Airworthiness Authorities"},
-  {"abbr": r"AB", "term": r"Abort"},
-  {"abbr": r"ABCU", "term": r"Alternate Braking Control Unit"},
-  {"abbr": r"ABN", "term": r"Abnormal"},
-  {"abbr": r"ABV", "term": r"Above"},
-  {"abbr": r"AC", "term": r"Alternating Current"},
-  {
-    "abbr": r"ACARS",
-    "term": r"ARINC Communication Addressing and Reporting System"
-  },
-  {"abbr": r"ACAS", "term": r"Airborne Collision Avoidance System"},
-  {"abbr": r"ACCEL", "term": r"Acceleration"},
-  {"abbr": r"ACC", "term": r"Active Clearance Control"},
-  {"abbr": r"ACCU", "term": r"Accumulator"},
-  {"abbr": r"ACP", "term": r"Audio Control Panel"},
-  {"abbr": r"ACSC", "term": r"Air Conditioning System Controller"},
-  {"abbr": r"ACT", "term": r"Additional Center Tank"},
-  {"abbr": r"ADF", "term": r"Automatic Direction Finder"},
-  {"abbr": r"ADIRS", "term": r"Air Data Inertial Reference System"},
-  {"abbr": r"ADIRU", "term": r"Air Data Inertial Reference Unit"},
-  {"abbr": r"ADM", "term": r"Air Data Module"},
-  {"abbr": r"ADR", "term": r"Air Data Reference"},
-  {"abbr": r"ADS-B", "term": r"Automatic Dependent Surveillance-Broadcast"},
-  {"abbr": r"ADV", "term": r"Advisory"},
-  {"abbr": r"AEVC", "term": r"Avionic Equipment Ventilation Controller"},
-  {"abbr": r"AFM", "term": r"Airplane Flight Manual"},
-  {"abbr": r"AFS", "term": r"Auto Flight System"},
-  {"abbr": r"AGL", "term": r"Above Ground Level"},
-  {"abbr": r"AIDS", "term": r"Aircraft Integrated Data System"},
-  {"abbr": r"AIL", "term": r"Aileron"},
-  {"abbr": r"AIME", "term": r"Autonomous Integrity Monitoring Extrapolation"},
-  {"abbr": r"AIU", "term": r"Audio Interface Unit"},
-  {"abbr": r"ALT", "term": r"Altitude"},
-  {"abbr": r"ALTN", "term": r"Alternate"},
-  {"abbr": r"AMI", "term": r"Airline Modifiable Information"},
-  {"abbr": r"AMU", "term": r"Audio Management Unit"},
-  {"abbr": r"ANT", "term": r"Antenna"},
-  {"abbr": r"AOA", "term": r"Angle of Attack"},
-  {"abbr": r"AOC", "term": r"Airline Operational Control"},
-  {"abbr": r"APP", "term": r"Approach"},
-  {"abbr": r"APPR", "term": r"Approach"},
-  {"abbr": r"APPU", "term": r"Asymmetry Position Pick-off Unit"},
-  {"abbr": r"APU", "term": r"Auxiliary Power Unit"},
-  {"abbr": r"AR", "term": r"Authorization Required"},
-  {"abbr": r"ARINC", "term": r"Aeronautical Radio Incorporated"},
-  {"abbr": r"ARN", "term": r"Aircraft Registration Number"},
-  {"abbr": r"ARP", "term": r"Aerospace Recommended Practice"},
-  {"abbr": r"ARPT", "term": r"Airport"},
-  {"abbr": r"ASAP", "term": r"As Soon As Possible"},
-  {"abbr": r"ASI", "term": r"Air Speed Indicator"},
-  {"abbr": r"ASP", "term": r"Audio Selector Panel"},
-  {"abbr": r"ATC", "term": r"Air Traffic Control"},
-  {"abbr": r"ATM", "term": r"Air Traffic Management"},
-  {"abbr": r"ATN", "term": r"Aeronautical Telecommunications Network"},
-  {"abbr": r"ATE", "term": r"Automatic Test Equipment"},
-  {"abbr": r"ATIS", "term": r"Airbus Technical Information System"},
-  {"abbr": r"ATS", "term": r"Auto Thrust System"},
-  {"abbr": r"ATSAW", "term": r"Airborne Traffic Situational Awareness"},
-  {"abbr": r"ATSU", "term": r"Air Traffic Service Unit"},
-  {"abbr": r"ATT", "term": r"Attitude"},
-  {"abbr": r"AUTO", "term": r"Automatic"},
-  {"abbr": r"AVNCS", "term": r"Avionics"},
-  {"abbr": r"AWY", "term": r"Airway"},
-  {"abbr": r"B/C", "term": r"Back Course"},
-  {"abbr": r"BARO", "term": r"Barometric"},
-  {"abbr": r"BAT", "term": r"Battery"},
-  {"abbr": r"BCL", "term": r"Battery Charge Limiter"},
-  {"abbr": r"BCDS", "term": r"Bite Centralized Data System"},
-  {"abbr": r"BCU", "term": r"Backup Control Unit"},
-  {"abbr": r"BDDV", "term": r"Brake Dual Distribution Valve"},
-  {"abbr": r"BITE", "term": r"Built-In Test Equipment"},
-  {"abbr": r"BIU", "term": r"BITE Interface Unit"},
-  {"abbr": r"BFE", "term": r"Buyer Furnished Equipment"},
-  {"abbr": r"BFO", "term": r"Beat Frequency Oscillator"},
-  {"abbr": r"BMC", "term": r"Bleed Monitoring Computer"},
-  {"abbr": r"BNR", "term": r"Binary"},
-  {"abbr": r"BRG", "term": r"Bearing"},
-  {"abbr": r"BRK", "term": r"Brake"},
-  {"abbr": r"BRT", "term": r"Bright"},
-  {"abbr": r"BSCU", "term": r"Braking Steering Control Unit"},
-  {"abbr": r"BTC", "term": r"Bus Tie Contactor"},
-  {"abbr": r"BTL", "term": r"Bottle"},
-  {"abbr": r"BUS", "term": r"Busbar"},
-  {"abbr": r"C/B", "term": r"Circuit Breaker"},
-  {"abbr": r"CB", "term": r"Circuit Breaker"},
-  {"abbr": r"C/L", "term": r"Checklist"},
-  {"abbr": r"CL", "term": r"Checklist"},
-  {"abbr": r"CAB", "term": r"Cabin"},
-  {"abbr": r"CAPT", "term": r"Captain, Capture"},
-  {"abbr": r"CAS", "term": r"Calibrated Airspeed"},
-  {"abbr": r"CAT", "term": r"Category"},
-  {"abbr": r"CBMS", "term": r"Circuit Breaker Monitoring System"},
-  {"abbr": r"CCD", "term": r"Cursor Control Device"},
-  {"abbr": r"CDL", "term": r"Configuration Deviation List"},
-  {"abbr": r"CDLS", "term": r"Cockpit Door Locking System"},
-  {"abbr": r"CDSS", "term": r"Cockpit Door Surveillance System"},
-  {"abbr": r"CDU", "term": r"Control Display Unit"},
-  {"abbr": r"CF", "term": r"Cost of Fuel"},
-  {"abbr": r"CFDIU", "term": r"Centralized Fault Display Interface Unit"},
-  {"abbr": r"CFDS", "term": r"Centralized Fault Display System"},
-  {"abbr": r"CG", "term": r"Center of Gravity"},
-  {"abbr": r"CHAN", "term": r"Channel"},
-  {"abbr": r"CHG", "term": r"Change"},
-  {"abbr": r"CHK", "term": r"Check"},
-  {"abbr": r"CI", "term": r"Cost Index"},
-  {"abbr": r"CIDS", "term": r"Cabin Intercommunication Data System"},
-  {"abbr": r"CKPT", "term": r"Cockpit"},
-  {"abbr": r"CLB", "term": r"Climb"},
-  {"abbr": r"CLR", "term": r"Clear"},
-  {"abbr": r"CLSD", "term": r"Closed"},
-  {"abbr": r"CM1(2)", "term": r"Crewmember 1 (left seat) or 2 (right seat)"},
-  {"abbr": r"CM1", "term": r"Crewmember 1 (left seat)"},
-  {"abbr": r"CM2", "term": r"Crewmember 2 (right seat)"},
-  {"abbr": r"CMPTR", "term": r"Computer"},
-  {
-    "abbr": r"CMS",
-    "term": r"Constant Mach Segment / Centralized Maintenance System"
-  },
-  {"abbr": r"CNSU", "term": r"Cabin Network Server Unit"},
-  {"abbr": r"CO", "term": r"Company"},
-  {"abbr": r"CO RTE", "term": r"Company Route"},
-  {"abbr": r"COND", "term": r"Conditioning"},
-  {"abbr": r"CONF", "term": r"Configuration"},
-  {"abbr": r"CONT", "term": r"Continuous"},
-  {"abbr": r"CPC", "term": r"Cabin Pressure Controller"},
-  {"abbr": r"CPCU", "term": r"Cabin Pressure Controller Unit"},
-  {"abbr": r"CPDLC", "term": r"Controller-Pilot Data Link Communication"},
-  {"abbr": r"CRC", "term": r"Continuous Repetitive Chime"},
-  {"abbr": r"CRG", "term": r"Cargo"},
-  {"abbr": r"CRS", "term": r"Course"},
-  {"abbr": r"CRT", "term": r"Cathode Ray Tube"},
-  {"abbr": r"CRZ", "term": r"Cruise"},
-  {"abbr": r"CSAS", "term": r"Conditioned Service Air System"},
-  {"abbr": r"CSCU", "term": r"Cargo Smoke Control Unit"},
-  {"abbr": r"CSD", "term": r"Constant Speed Drive"},
-  {"abbr": r"CSMG", "term": r"Constant Speed Motor/Generator"},
-  {"abbr": r"CSTR", "term": r"Constraint"},
-  {"abbr": r"CT", "term": r"Cost of Time"},
-  {"abbr": r"CTL", "term": r"Control"},
-  {"abbr": r"CTL PNL", "term": r"Control Panel"},
-  {"abbr": r"CTR", "term": r"Center"},
-  {"abbr": r"CVR", "term": r"Cockpit Voice Recorder"},
-  {"abbr": r"DA", "term": r"Drift Angle"},
-  {"abbr": r"DAC", "term": r"Digital to Analog Converter"},
-  {"abbr": r"DAR", "term": r"Digital AIDS Recorder"},
-  {"abbr": r"DC", "term": r"Direct Current"},
-  {"abbr": r"DCDU", "term": r"Datalink Control and Display Unit"},
-  {"abbr": r"DCL", "term": r"Digital Cabin Logbook"},
-  {"abbr": r"DDRM", "term": r"Digital Distance and Radio Magnetic Indicator"},
-  {"abbr": r"DECEL", "term": r"Deceleration"},
-  {"abbr": r"DES", "term": r"Descent"},
-  {"abbr": r"DEST", "term": r"Destination"},
-  {"abbr": r"DET", "term": r"Detection, Detector"},
-  {"abbr": r"DFA", "term": r"Delayed Flap Approach"},
-  {"abbr": r"DFDR", "term": r"Digital Flight Data Recorder"},
-  {"abbr": r"DH", "term": r"Decision Height"},
-  {"abbr": r"DIR", "term": r"Direction"},
-  {"abbr": r"DIR TO", "term": r"Direct To"},
-  {"abbr": r"DISC", "term": r"Disconnect"},
-  {"abbr": r"DISCH", "term": r"Discharge"},
-  {"abbr": r"DIST", "term": r"Distance"},
-  {"abbr": r"DITS", "term": r"Digital Information Transfer System"},
-  {"abbr": r"DIV", "term": r"Diverter"},
-  {"abbr": r"DMC", "term": r"Display Management Computer"},
-  {"abbr": r"DME", "term": r"Distance Measuring Equipment"},
-  {"abbr": r"DMU", "term": r"Data Management Unit (Aids)"},
-  {"abbr": r"DN", "term": r"Down"},
-  {"abbr": r"DSDL", "term": r"Dedicated Serial Data Link"},
-  {"abbr": r"DTG", "term": r"Distance To Go"},
-  {"abbr": r"DTO", "term": r"Derated Takeoff"},
-  {"abbr": r"DU", "term": r"Display Unit / Documentary Unit"},
-  {"abbr": r"EWD", "term": r"Engine/Warning Display"},
-  {"abbr": r"ECAM", "term": r"Electronic Centralized Aircraft Monitoring"},
-  {"abbr": r"ECAS", "term": r"Emergency Cockpit Alerting System"},
-  {"abbr": r"ECB", "term": r"Electronic Control Box (APU)"},
-  {"abbr": r"ECM", "term": r"Engine Condition Monitoring"},
-  {"abbr": r"ECON", "term": r"Economic"},
-  {"abbr": r"ECP", "term": r"ECAM Control Panel"},
-  {"abbr": r"ECS", "term": r"Environmental Control System"},
-  {"abbr": r"ECU", "term": r"Engine Control Unit"},
-  {"abbr": r"EDP", "term": r"Engine-Driven Pump"},
-  {"abbr": r"EEC", "term": r"Electronic Engine Computer"},
-  {"abbr": r"EFB", "term": r"Electronic Flight Bag"},
-  {"abbr": r"EFCS", "term": r"Electronic Flight Control System"},
-  {"abbr": r"EFIS", "term": r"Electronic Flight Instruments System"},
-  {"abbr": r"EFOB", "term": r"Estimated Fuel On Board"},
-  {"abbr": r"EGPWS", "term": r"Enhanced Ground Proximity Warning System"},
-  {"abbr": r"EGT", "term": r"Exhaust Gas Temperature"},
-  {"abbr": r"EIS", "term": r"Electronic Instruments System"},
-  {"abbr": r"EIU", "term": r"Engine Interface Unit"},
-  {"abbr": r"ELAC", "term": r"Elevator Aileron Computer"},
-  {"abbr": r"ELEC", "term": r"Electrics"},
-  {"abbr": r"ELT", "term": r"Emergency Locator Transmitter"},
-  {"abbr": r"ELEV", "term": r"Elevator"},
-  {"abbr": r"ELV", "term": r"Elevation"},
-  {"abbr": r"EMER", "term": r"Emergency"},
-  {"abbr": r"EMER GEN", "term": r"Emergency Generator"},
-  {"abbr": r"ENG", "term": r"Engine"},
-  {"abbr": r"EO", "term": r"Engine-Out"},
-  {"abbr": r"EOSID", "term": r"Engine-Out Standard Instrument Departure"},
-  {"abbr": r"EPE", "term": r"Estimated Position Error (equal to EPU)"},
-  {"abbr": r"EPR", "term": r"Engine Pressure Ratio"},
-  {
-    "abbr": r"EPU",
-    "term": r"Emergency Power Unit / Estimated Position Uncertainty"
-  },
-  {"abbr": r"EROPS", "term": r"Extended Range Operation"},
-  {"abbr": r"ESS", "term": r"Essential"},
-  {"abbr": r"EST", "term": r"Estimated"},
-  {"abbr": r"ETA", "term": r"Estimated Time of Arrival"},
-  {"abbr": r"ETE", "term": r"Estimated Time Enroute"},
-  {"abbr": r"ETOPS", "term": r"Extended Twin Operations"},
-  {"abbr": r"ETP", "term": r"Equal Time Point"},
-  {"abbr": r"EVMU", "term": r"Engine Vibration Monitoring Unit"},
-  {"abbr": r"E/WD", "term": r"Engine/Warning Display"},
-  {"abbr": r"EXP", "term": r"Expedite"},
-  {"abbr": r"EXT PWR", "term": r"External Power"},
-  {"abbr": r"EXTN", "term": r"Extension"},
-  {"abbr": r"F", "term": r"Fuel"},
-  {"abbr": r"FAA", "term": r"Federal Aviation Administration"},
-  {"abbr": r"FAP", "term": r"Forward Attendant Panel"},
-  {"abbr": r"F/C", "term": r"Flight Crew"},
-  {"abbr": r"F/O", "term": r"First Officer"},
-  {"abbr": r"FO", "term": r"First Officer"},
-  {"abbr": r"FAC", "term": r"Flight Augmentation Computer"},
-  {"abbr": r"FADEC", "term": r"Full Authority Digital Engine Control System"},
-  {"abbr": r"FAF", "term": r"Final Approach Fix"},
-  {"abbr": r"FAR", "term": r"Federal Aviation Regulations"},
-  {"abbr": r"FAV", "term": r"Fan Air Valve"},
-  {"abbr": r"FCDC", "term": r"Flight Control Data Concentrator"},
-  {"abbr": r"FCMS", "term": r"Fuel Control and Monitoring System"},
-  {"abbr": r"FCOM", "term": r"Flight Crew Operating Manual"},
-  {"abbr": r"FCU", "term": r"Flight Control Unit"},
-  {"abbr": r"FD", "term": r"Flight Director"},
-  {"abbr": r"FDIMU", "term": r"Flight Data Interface and Management Unit"},
-  {"abbr": r"FDIU", "term": r"Flight Data Interface Unit"},
-  {"abbr": r"FDU", "term": r"Fire Detection Unit"},
-  {"abbr": r"FEP", "term": r"Final End Point"},
-  {"abbr": r"FF", "term": r"Fuel Flow"},
-  {"abbr": r"FG", "term": r"Flight Guidance"},
-  {"abbr": r"FGC", "term": r"Flight Guidance Computer"},
-  {"abbr": r"F-G/S", "term": r"FLS Glide Slope"},
-  {"abbr": r"FIDS", "term": r"Fault Isolation and Detection System"},
-  {"abbr": r"FL", "term": r"Flight Level"},
-  {"abbr": r"FLHV", "term": r"Fuel Lower Heating Value"},
-  {"abbr": r"F-LOC", "term": r"FLS Localizer"},
-  {"abbr": r"FLP", "term": r"Flap"},
-  {"abbr": r"FLS", "term": r"FMS Landing System"},
-  {"abbr": r"FLT", "term": r"Flight"},
-  {"abbr": r"F/CTL", "term": r"Flight Control"},
-  {"abbr": r"FLT CTL", "term": r"Flight Control"},
-  {"abbr": r"FLXTO", "term": r"Flexible Takeoff"},
-  {"abbr": r"FM", "term": r"Flight Management"},
-  {"abbr": r"FMA", "term": r"Flight Mode Annunciator"},
-  {"abbr": r"FMGC", "term": r"Flight Management and Guidance Computer"},
-  {"abbr": r"FMGS", "term": r"Flight Management and Guidance System"},
-  {"abbr": r"FMS", "term": r"Flight Management System"},
-  {"abbr": r"FNL", "term": r"Final"},
-  {"abbr": r"FOB", "term": r"Fuel On Board"},
-  {"abbr": r"FOM", "term": r"Figure Of Merit"},
-  {"abbr": r"FPA", "term": r"Flight Path Angle"},
-  {"abbr": r"F-PLN", "term": r"Flight Plan"},
-  {"abbr": r"FPD", "term": r"Flight Path Director"},
-  {"abbr": r"FPPU", "term": r"Feedback Position Pick-off Unit"},
-  {"abbr": r"FPV", "term": r"Flight Path Vector"},
-  {"abbr": r"FQI", "term": r"Fuel Quantity Indication"},
-  {"abbr": r"FQU", "term": r"Fuel Quantity Unit"},
-  {"abbr": r"FREQ", "term": r"Frequency"},
-  {"abbr": r"FRT", "term": r"Front"},
-  {"abbr": r"FRV", "term": r"Fuel Return Valve"},
-  {"abbr": r"FU", "term": r"Fuel Used"},
-  {"abbr": r"FWC", "term": r"Flight Warning Computer"},
-  {"abbr": r"FWD", "term": r"Forward"},
-  {"abbr": r"FWS", "term": r"Flight Warning System"},
-  {"abbr": r"G/S", "term": r"Glideslope"},
-  {"abbr": r"GA", "term": r"Go-Around"},
-  {"abbr": r"GAPCU", "term": r"Ground and Auxiliary Power Control Unit"},
-  {"abbr": r"GBAS", "term": r"Ground Based Augmentation System"},
-  {"abbr": r"GCU", "term": r"Generator Control Unit"},
-  {"abbr": r"GDU", "term": r"Group of Documentary Unit"},
-  {"abbr": r"GEN", "term": r"Generator"},
-  {"abbr": r"GES", "term": r"Ground Earth Station"},
-  {"abbr": r"GLC", "term": r"Generator Line Contactor"},
-  {"abbr": r"GLS", "term": r"GBAS / GNSS Landing System"},
-  {"abbr": r"GMT", "term": r"Greenwich Mean Time"},
-  {"abbr": r"GND", "term": r"Ground"},
-  {"abbr": r"GND TEMP", "term": r"Ground Temperature"},
-  {"abbr": r"GPCU", "term": r"Ground Power Control Unit"},
-  {
-    "abbr": r"GPIRS",
-    "term": r"Global Positioning and Inertial Reference System"
-  },
-  {"abbr": r"GPS", "term": r"Global Positioning System"},
-  {"abbr": r"GPWS", "term": r"Ground Proximity Warning System"},
-  {"abbr": r"GRND", "term": r"Ground"},
-  {"abbr": r"GRP", "term": r"Geographic Reference Point"},
-  {"abbr": r"GRVTY", "term": r"Gravity"},
-  {"abbr": r"GS", "term": r"Ground Speed"},
-  {"abbr": r"GW", "term": r"Gross Weight"},
-  {"abbr": r"HC", "term": r"Harness Connector"},
-  {"abbr": r"HCU", "term": r"Hydraulic Control Unit"},
-  {"abbr": r"HDG", "term": r"Heading"},
-  {"abbr": r"HDG/S", "term": r"Heading Selected"},
-  {"abbr": r"HDL", "term": r"Handle"},
-  {"abbr": r"HF", "term": r"High Frequency"},
-  {"abbr": r"HI", "term": r"High"},
-  {"abbr": r"HLD", "term": r"Hold"},
-  {"abbr": r"HM", "term": r"Holding Pattern with a Manual Termination"},
-  {"abbr": r"HMU", "term": r"Hydra-Mechanical Unit"},
-  {"abbr": r"HMS", "term": r"Heat Management System"},
-  {"abbr": r"HP", "term": r"High Pressure"},
-  {"abbr": r"HPA", "term": r"Hectopascal"},
-  {"abbr": r"HPV", "term": r"High Pressure Valve"},
-  {"abbr": r"HUD", "term": r"Head Up Display"},
-  {"abbr": r"HYD", "term": r"Hydraulic"},
-  {"abbr": r"I/O", "term": r"Inputs/Outputs"},
-  {"abbr": r"IVP", "term": r"Input or Intercept Profile"},
-  {"abbr": r"IAF", "term": r"Initial Approach Fix"},
-  {"abbr": r"IAS", "term": r"Indicated Airspeed"},
-  {"abbr": r"IATA", "term": r"International Air Transport Association"},
-  {"abbr": r"ICAO", "term": r"International Civil Aviation Organization"},
-  {"abbr": r"IDENT", "term": r"Identification"},
-  {"abbr": r"IDG", "term": r"Integrated Drive Generator"},
-  {"abbr": r"IFE", "term": r"In Flight Entertainment"},
-  {"abbr": r"IFR", "term": r"Instrument Flight Rules"},
-  {"abbr": r"IGGS", "term": r"Inert Gas Generation System"},
-  {"abbr": r"IGN", "term": r"Ignition"},
-  {"abbr": r"ILS", "term": r"Instrument Landing System"},
-  {"abbr": r"IM", "term": r"Inner Marker"},
-  {"abbr": r"IMM", "term": r"Immediate"},
-  {"abbr": r"INB", "term": r"Inbound"},
-  {"abbr": r"INBO", "term": r"Inboard"},
-  {"abbr": r"INCREM", "term": r"Increment"},
-  {"abbr": r"INIT", "term": r"Initialization"},
-  {"abbr": r"INOP", "term": r"Inoperative"},
-  {"abbr": r"INR", "term": r"Inner"},
-  {"abbr": r"INST", "term": r"Instrument"},
-  {"abbr": r"INTCP", "term": r"Intercept"},
-  {"abbr": r"INV", "term": r"Inverter"},
-  {"abbr": r"IP", "term": r"Intermediate Pressure"},
-  {"abbr": r"IPC", "term": r"Intermediate Pressure Check valve"},
-  {"abbr": r"IPPU", "term": r"Instrumentation Position Pick-off Unit"},
-  {"abbr": r"IR", "term": r"Inertial Reference"},
-  {"abbr": r"IRS", "term": r"Inertial Reference System"},
-  {"abbr": r"ISA", "term": r"International Standard Atmosphere"},
-  {"abbr": r"ISDU", "term": r"Initial System Display Unit"},
-  {"abbr": r"ISIS", "term": r"Integrated Standby Instrument System"},
-  {"abbr": r"ISOL", "term": r"Isolation"},
-  {"abbr": r"ISPSS", "term": r"In Seat Power Supply System"},
-  {"abbr": r"L/G", "term": r"Landing Gear"},
-  {"abbr": r"LAF", "term": r"Load Alleviation Function"},
-  {"abbr": r"LAT", "term": r"Latitude"},
-  {"abbr": r"LAT REV", "term": r"Lateral Revision"},
-  {"abbr": r"LAV", "term": r"Lavatory"},
-  {"abbr": r"LCD", "term": r"Liquid Crystal Display"},
-  {"abbr": r"LCN", "term": r"Load Classification Number"},
-  {
-    "abbr": r"LDA",
-    "term": r"Landing Distance Available / Localizer Directional Aid"
-  },
-  {"abbr": r"LDG", "term": r"Landing"},
-  {"abbr": r"LDS", "term": r"Laptop Docking Station"},
-  {"abbr": r"LED", "term": r"Light Emitting Diode"},
-  {"abbr": r"LEDU", "term": r"List of Effective Documentary Units"},
-  {
-    "abbr": r"LEOEB",
-    "term": r"List of Effective Operations Engineering Bulletins"
-  },
-  {"abbr": r"LESS", "term": r"List of Effective Section/Subsections"},
-  {"abbr": r"LF", "term": r"Low Frequency"},
-  {"abbr": r"LGCIU", "term": r"Landing Gear Control Interface Unit"},
-  {"abbr": r"LGPIU", "term": r"Landing Gear Position Indicator Unit"},
-  {"abbr": r"LH", "term": r"Right-Hand / Left-Hand"},
-  {"abbr": r"LIM", "term": r"Limitation"},
-  {"abbr": r"LIS", "term": r"Localizer Inertial Smoothing"},
-  {"abbr": r"LK", "term": r"Lock"},
-  {"abbr": r"LL", "term": r"Latitude/Longitude"},
-  {"abbr": r"LLS", "term": r"Left-Line Select key"},
-  {"abbr": r"LO", "term": r"Low"},
-  {"abbr": r"LOC", "term": r"Localizer"},
-  {"abbr": r"LONG", "term": r"Longitude"},
-  {"abbr": r"LP", "term": r"Low Pressure"},
-  {"abbr": r"LRRA", "term": r"Low Range Radio Altimeter"},
-  {"abbr": r"LRU", "term": r"Line Replaceable Unit"},
-  {"abbr": r"LS", "term": r"Loudspeaker"},
-  {"abbr": r"LSK", "term": r"Line Select Key"},
-  {"abbr": r"LT", "term": r"Light"},
-  {"abbr": r"LTS", "term": r"Load and Trim Sheet"},
-  {"abbr": r"LVL", "term": r"Level"},
-  {"abbr": r"LVL/CH", "term": r"Level Change"},
-  {"abbr": r"LVR", "term": r"Lever"},
-  {"abbr": r"LW", "term": r"Landing Weight"},
-  {"abbr": r"MABH", "term": r"Minimum Approach Break-off Height"},
-  {"abbr": r"MAC", "term": r"Mean Aerodynamic Chord"},
-  {"abbr": r"MAG", "term": r"Magnetic"},
-  {"abbr": r"MAG DEC", "term": r"Magnetic Declination"},
-  {"abbr": r"MAG VAR", "term": r"Magnetic Variation"},
-  {"abbr": r"MAINT", "term": r"Maintenance"},
-  {"abbr": r"MAN", "term": r"Manual"},
-  {"abbr": r"MAP", "term": r"Missed Approach Point"},
-  {"abbr": r"MAX", "term": r"Maximum"},
-  {"abbr": r"MAX CLB", "term": r"Maximum Climb"},
-  {"abbr": r"MAX DES", "term": r"Maximum Descent"},
-  {"abbr": r"MAX END", "term": r"Maximum Endurance"},
-  {"abbr": r"MC", "term": r"Master Caution"},
-  {"abbr": r"MCDU", "term": r"Multipurpose Control and Display Unit"},
-  {"abbr": r"MCT", "term": r"Maximum Continuous Thrust"},
-  {"abbr": r"MCU", "term": r"Modular Concept Unit"},
-  {"abbr": r"MDA", "term": r"Minimum Descent Altitude"},
-  {"abbr": r"MDDU", "term": r"Multifunction Disk Drive Unit"},
-  {"abbr": r"MDH", "term": r"Minimum Descent Height"},
-  {"abbr": r"MECH", "term": r"Mechanic"},
-  {"abbr": r"MEA", "term": r"Minimum En Route Altitude"},
-  {"abbr": r"MED", "term": r"Medium"},
-  {"abbr": r"MEL", "term": r"Minimum Equipment List"},
-  {"abbr": r"MFA", "term": r"Memorized Fault Annunciator"},
-  {"abbr": r"MIN", "term": r"Minimum"},
-  {"abbr": r"MKR", "term": r"Marker"},
-  {"abbr": r"MLA", "term": r"Maneuver Load Alleviation"},
-  {"abbr": r"MLS", "term": r"Microwave Landing System"},
-  {"abbr": r"MLW", "term": r"Maximum Landing Weight"},
-  {"abbr": r"MM", "term": r"Middle Marker"},
-  {"abbr": r"MMEL", "term": r"Master Minimum Equipment List"},
-  {"abbr": r"MMO", "term": r"Maximum Operating Mach"},
-  {"abbr": r"MMR", "term": r"Multi Mode Receiver"},
-  {"abbr": r"MN", "term": r"Mach number"},
-  {"abbr": r"MORA", "term": r"Minimum Off Route Altitude"},
-  {"abbr": r"MRIU", "term": r"Maintenance and Recording Interface Unit"},
-  {"abbr": r"MSA", "term": r"Minimum Safe Altitude"},
-  {"abbr": r"MSG", "term": r"Message"},
-  {"abbr": r"MSL", "term": r"Mean Sea Level"},
-  {"abbr": r"MSU", "term": r"Mode Selector Unit"},
-  {"abbr": r"MTBF", "term": r"Mean Time Between Failure"},
-  {"abbr": r"MTOW", "term": r"Maximum Takeoff Weight"},
-  {"abbr": r"MZFW", "term": r"Maximum Zero Fuel Weight"},
-  {"abbr": r"N/A", "term": r"Not Applicable"},
-  {"abbr": r"NA", "term": r"Not Applicable"},
-  {"abbr": r"N1", "term": r"Low Pressure Rotor Speed (in %)"},
-  {"abbr": r"N2", "term": r"High Pressure Rotor Speed (in %)"},
-  {"abbr": r"NACA", "term": r"National Advisory Committee for Aeronautics"},
-  {"abbr": r"NAI", "term": r"Engine Nacelle Anti-Ice"},
-  {"abbr": r"NAV", "term": r"Navigation"},
-  {"abbr": r"NAVAID", "term": r"Navigation Aid"},
-  {"abbr": r"NCD", "term": r"Non Computed Data"},
-  {"abbr": r"ND", "term": r"Navigation Display"},
-  {"abbr": r"NDB", "term": r"Non Directional Beacon"},
-  {"abbr": r"NLG", "term": r"Nose Landing Gear"},
-  {"abbr": r"NORM", "term": r"Normal"},
-  {"abbr": r"NW", "term": r"Nosewheel"},
-  {"abbr": r"NWS", "term": r"Nosewheel Steering"},
-  {"abbr": r"O/P", "term": r"Output"},
-  {"abbr": r"OANS", "term": r"On-board Airport Navigation System"},
-  {"abbr": r"OAT", "term": r"Outside Air Temperature"},
-  {"abbr": r"OBRM", "term": r"On Board Replaceable Module"},
-  {"abbr": r"OEB", "term": r"Operations Engineering Bulletin"},
-  {"abbr": r"OFF/R", "term": r"Off Reset"},
-  {"abbr": r"OFST", "term": r"Offset"},
-  {"abbr": r"OIS", "term": r"Onboard Information System"},
-  {"abbr": r"OIT", "term": r"Onboard Information Terminal"},
-  {"abbr": r"OM", "term": r"Outer Marker"},
-  {"abbr": r"OP", "term": r"Open"},
-  {"abbr": r"OPP", "term": r"Opposite"},
-  {"abbr": r"OPS", "term": r"Operations"},
-  {"abbr": r"OPT", "term": r"Optimum"},
-  {"abbr": r"OUTB", "term": r"Outbound"},
-  {"abbr": r"OUTR", "term": r"Outer"},
-  {"abbr": r"OVBD", "term": r"Overboard"},
-  {"abbr": r"OVHD", "term": r"Overhead"},
-  {"abbr": r"OVHT", "term": r"Overheat"},
-  {"abbr": r"OVRD", "term": r"Override"},
-  {"abbr": r"OVSPD", "term": r"Overspeed"},
-  {"abbr": r"OXY", "term": r"Oxygen"},
-  {"abbr": r"P/N", "term": r"Part Number"},
-  {"abbr": r"PN", "term": r"Part Number"},
-  {"abbr": r"PA", "term": r"Passenger Address"},
-  {"abbr": r"P-ALT", "term": r"Profile Altitude"},
-  {"abbr": r"PAX", "term": r"Passenger"},
-  {"abbr": r"PBE", "term": r"Portable Breathing Equipment"},
-  {"abbr": r"P-CLB", "term": r"Profile Climb"},
-  {"abbr": r"PCU", "term": r"Power Control Unit"},
-  {"abbr": r"P-DES", "term": r"Profile Descent"},
-  {"abbr": r"PDB", "term": r"Performance Data Base"},
-  {"abbr": r"PDU", "term": r"Pilot Display Unit"},
-  {"abbr": r"PERF", "term": r"Performance"},
-  {"abbr": r"PES", "term": r"Passenger Entertainment System"},
-  {"abbr": r"PF", "term": r"Pilot Flying"},
-  {"abbr": r"PFC", "term": r"Porous Friction Course"},
-  {"abbr": r"PFD", "term": r"Primary Flight Display"},
-  {"abbr": r"PHC", "term": r"Probes Heat Computer"},
-  {"abbr": r"P-MACH", "term": r"Profile Mach"},
-  {"abbr": r"PM", "term": r"Pilot Monitoring"},
-  {"abbr": r"PNL", "term": r"Panel"},
-  {"abbr": r"POB", "term": r"Pressure Off Brake"},
-  {"abbr": r"POS", "term": r"Position"},
-  {"abbr": r"PPOS", "term": r"Present Position"},
-  {"abbr": r"PPU", "term": r"Position Pick-off Unit"},
-  {"abbr": r"PR", "term": r"Pressure"},
-  {"abbr": r"PRED", "term": r"Prediction"},
-  {"abbr": r"PRESS", "term": r"Pressure, Pressurization"},
-  {"abbr": r"PROC", "term": r"Procedure"},
-  {"abbr": r"PROC T", "term": r"Procedure Turn"},
-  {"abbr": r"PROF", "term": r"Profile"},
-  {"abbr": r"PROG", "term": r"Progress"},
-  {"abbr": r"PROTEC", "term": r"Protection"},
-  {"abbr": r"P-SPEED", "term": r"Profile Speed"},
-  {"abbr": r"PSL", "term": r"Product Structure Level"},
-  {"abbr": r"PSU", "term": r"Passenger Service Unit"},
-  {"abbr": r"PT", "term": r"Point"},
-  {"abbr": r"PTR", "term": r"Printer"},
-  {"abbr": r"PTT", "term": r"Push To Talk"},
-  {"abbr": r"PTU", "term": r"Power Transfer Unit (Hydraulic)"},
-  {"abbr": r"PVI", "term": r"Paravisual Indicator"},
-  {"abbr": r"PWR", "term": r"Power"},
-  {"abbr": r"PWS", "term": r"Predictive Windshear System"},
-  {"abbr": r"QAR", "term": r"Quick Access Recorder"},
-  {"abbr": r"QFE", "term": r"Field Elevation Atmosphere Pressure"},
-  {"abbr": r"QFU", "term": r"Runway Heading"},
-  {
-    "abbr": r"QNE",
-    "term": r"Sea Level Standard Atmosphere Pressure (1013 hPa)"
-  },
-  {"abbr": r"QNH", "term": r"Sea Level Atmosphere Pressure"},
-  {"abbr": r"QRH", "term": r"Quick Reference Handbook"},
-  {"abbr": r"QT", "term": r"Quart (US)"},
-  {"abbr": r"QTY", "term": r"Quantity"},
-  {"abbr": r"R", "term": r"Radio/Inertial"},
-  {"abbr": r"RA", "term": r"Radio Altimeter / Resolution Advisory"},
-  {"abbr": r"RACC", "term": r"Rotor Active Clearance Control"},
-  {"abbr": r"RAD", "term": r"Radio"},
-  {"abbr": r"RAIM", "term": r"Receiver Autonomous Integrity Monitoring"},
-  {"abbr": r"RAT", "term": r"Ram Air Turbine"},
-  {"abbr": r"RATC", "term": r"Remote ATC Box"},
-  {"abbr": r"RCDR", "term": r"Recorder"},
-  {"abbr": r"RCL", "term": r"Recall"},
-  {"abbr": r"RCVR", "term": r"Receiver"},
-  {"abbr": r"REAC", "term": r"Reactive"},
-  {"abbr": r"REC", "term": r"Recommended"},
-  {"abbr": r"RED", "term": r"Reduction"},
-  {"abbr": r"REG", "term": r"Regulation"},
-  {"abbr": r"REL", "term": r"Release"},
-  {"abbr": r"REV", "term": r"Reverse"},
-  {"abbr": r"RH", "term": r"Right-Hand"},
-  {"abbr": r"RLSK", "term": r"Right Line Select Key"},
-  {"abbr": r"RMI", "term": r"Radio Magnetic Indicator"},
-  {"abbr": r"RMP", "term": r"Radio Management Panel"},
-  {"abbr": r"RNAV", "term": r"Area Navigation"},
-  {"abbr": r"RNG", "term": r"Range"},
-  {"abbr": r"RNP", "term": r"Required Navigation Performance"},
-  {"abbr": r"ROP", "term": r"Runway Overrun Protection"},
-  {"abbr": r"ROPS", "term": r"Runway Overrun Prevention System"},
-  {"abbr": r"ROW", "term": r"Runway Overrun Warning"},
-  {"abbr": r"RPCU", "term": r"Residual Pressure Control Unit"},
-  {"abbr": r"RPM", "term": r"Revolution Per Minute"},
-  {"abbr": r"RPTG", "term": r"Repeating"},
-  {"abbr": r"RQRD", "term": r"Required"},
-  {"abbr": r"RSV", "term": r"Reserves"},
-  {"abbr": r"RTE", "term": r"Route"},
-  {"abbr": r"RTL", "term": r"Rudder Travel Limit"},
-  {"abbr": r"RTO", "term": r"Rejected Takeoff"},
-  {"abbr": r"RTOW", "term": r"Regulatory Takeoff Weight"},
-  {"abbr": r"RUD", "term": r"Rudder"},
-  {"abbr": r"RVSM", "term": r"Reduced Vertical Separation Minimum"},
-  {"abbr": r"RWY", "term": r"Runway"},
-  {"abbr": r"S", "term": r"South"},
-  {"abbr": r"S/C", "term": r"Step Climb"},
-  {"abbr": r"S/D", "term": r"Step Descent / Shut Down"},
-  {"abbr": r"S/F", "term": r"Slats/Flaps"},
-  {"abbr": r"S/N", "term": r"Serial Number"},
-  {"abbr": r"SN", "term": r"Serial Number"},
-  {
-    "abbr": r"SAAAR",
-    "term": r"Special Aircrew and Aircraft Authorization Required"
-  },
-  {"abbr": r"SAT", "term": r"Static Air Temperature"},
-  {"abbr": r"SATCOM", "term": r"Satellite Communication"},
-  {"abbr": r"SC", "term": r"Single Chime"},
-  {"abbr": r"SCP", "term": r"Software Control Panel"},
-  {"abbr": r"SD", "term": r"System Display"},
-  {"abbr": r"SDAC", "term": r"System Data Acquisition Concentrator"},
-  {"abbr": r"SDCU", "term": r"Smoke Detection Control Unit"},
-  {"abbr": r"SDF", "term": r"Simplified Directional Facility"},
-  {"abbr": r"SEC", "term": r"Spoiler Elevator Computer"},
-  {"abbr": r"SEL", "term": r"Selector"},
-  {"abbr": r"SFCC", "term": r"Slat/Flap Control Computer"},
-  {"abbr": r"SFE", "term": r"Seller-Furnished Equipment"},
-  {"abbr": r"SID", "term": r"Standard Instrument Departure"},
-  {"abbr": r"SIM", "term": r"Simulation"},
-  {"abbr": r"SLT", "term": r"Slat"},
-  {"abbr": r"SPD", "term": r"Speed"},
-  {"abbr": r"SPD LIM", "term": r"Speed Limit"},
-  {"abbr": r"SPLR", "term": r"Spoiler"},
-  {"abbr": r"SRS", "term": r"Speed Reference System"},
-  {"abbr": r"STAR", "term": r"Standard Terminal Arrival Route"},
-  {"abbr": r"STAT", "term": r"Static"},
-  {"abbr": r"STAT INV", "term": r"Static Inverter"},
-  {"abbr": r"STBY", "term": r"Standby"},
-  {"abbr": r"STD", "term": r"Standard"},
-  {"abbr": r"STEER", "term": r"Steering"},
-  {"abbr": r"STRG", "term": r"Steering"},
-  {"abbr": r"STS", "term": r"Status"},
-  {"abbr": r"SWTG", "term": r"Switching"},
-  {"abbr": r"SYNC", "term": r"Synchronize"},
-  {"abbr": r"SYS", "term": r"System"},
-  {"abbr": r"T.O", "term": r"Takeoff"},
-  {"abbr": r"T/O", "term": r"Takeoff"},
-  {"abbr": r"TO", "term": r"Takeoff"},
-  {"abbr": r"T/C", "term": r"Top of Climb"},
-  {"abbr": r"T/D", "term": r"Top of Descent"},
-  {"abbr": r"TA", "term": r"Traffic Advisory"},
-  {"abbr": r"TAC", "term": r"Taxiing Aid Camera"},
-  {"abbr": r"TACAN", "term": r"Tactical Air Navigation"},
-  {"abbr": r"TACT", "term": r"Tactical"},
-  {"abbr": r"TAS", "term": r"True Air Speed"},
-  {"abbr": r"TAT", "term": r"Total Air Temperature"},
-  {"abbr": r"TAU", "term": r"Time to intercept"},
-  {"abbr": r"TAWS", "term": r"Terrain Awareness and Warning System"},
-  {"abbr": r"TBC", "term": r"To Be Confirmed"},
-  {"abbr": r"TBD", "term": r"To Be Determined"},
-  {"abbr": r"TCAS", "term": r"Traffic Alert and Collision Avoidance System"},
-  {"abbr": r"TDU", "term": r"Temporary Documentary Unit"},
-  {"abbr": r"TEMP", "term": r"Temperature"},
-  {"abbr": r"TFTS", "term": r"Terrestrial Flight Telephone System"},
-  {"abbr": r"TGT", "term": r"Target"},
-  {"abbr": r"THR", "term": r"Thrust"},
-  {"abbr": r"THS", "term": r"Trimmable Horizontal Stabilizer"},
-  {"abbr": r"TK", "term": r"Tank / Track angle"},
-  {"abbr": r"TKE", "term": r"Track Angle Error"},
-  {"abbr": r"TLA", "term": r"Throttle Lever Angle"},
-  {"abbr": r"TLU", "term": r"Travel Limitation Unit"},
-  {"abbr": r"TMR", "term": r"Timer"},
-  {"abbr": r"TOGA", "term": r"Takeoff-Go-Around"},
-  {"abbr": r"TOGW", "term": r"Takeoff Gross Weight"},
-  {"abbr": r"TOW", "term": r"Takeoff Weight"},
-  {"abbr": r"T-P", "term": r"Turn Point"},
-  {"abbr": r"TPIS", "term": r"Tire Pressure Indicating System"},
-  {"abbr": r"TR", "term": r"Transformer Rectifier"},
-  {"abbr": r"T-R", "term": r"Transmitter-Receiver"},
-  {"abbr": r"TRANS", "term": r"Transition"},
-  {"abbr": r"TRK", "term": r"Track"},
-  {"abbr": r"TROPO", "term": r"Tropopause"},
-  {"abbr": r"TRU", "term": r"Transformer Rectifier Unit"},
-  {"abbr": r"TRV", "term": r"Travel"},
-  {"abbr": r"TSM", "term": r"Trouble Shooting Manual"},
-  {"abbr": r"TTG", "term": r"Time to Go"},
-  {"abbr": r"TVMC", "term": r"Minimum Control Speed Temperature"},
-  {"abbr": r"TWY", "term": r"Taxiway"},
-  {"abbr": r"UFD", "term": r"Unit Fault Data"},
-  {"abbr": r"ULB", "term": r"Underwater Locator Beacon"},
-  {"abbr": r"UNLK", "term": r"Unlock"},
-  {"abbr": r"UP", "term": r"Up, Upper"},
-  {"abbr": r"UTC", "term": r"Universal Coordinated Time"},
-  {"abbr": r"V/S", "term": r"Vertical Speed"},
-  {"abbr": r"V1", "term": r"Decision Speed"},
-  {"abbr": r"V2", "term": r"Takeoff Safety Speed"},
-  {"abbr": r"VAPP", "term": r"Approach Speed"},
-  {"abbr": r"VBV", "term": r"Variable Bypass Valve"},
-  {"abbr": r"VC", "term": r"Calibrated airspeed"},
-  {"abbr": r"VDEV", "term": r"Vertical Deviation"},
-  {"abbr": r"VEL", "term": r"Velocity"},
-  {"abbr": r"VERT", "term": r"Vertical"},
-  {"abbr": r"VERT REV", "term": r"Vertical Revisor"},
-  {"abbr": r"VFE", "term": r"Maximum Speed for each Flap configuration"},
-  {"abbr": r"VFEN", "term": r"IVFE Next"},
-  {"abbr": r"VFTO", "term": r"Final Takeoff Speed"},
-  {"abbr": r"VHF", "term": r"Very High Frequency"},
-  {"abbr": r"VHV", "term": r"Very High Voltage"},
-  {"abbr": r"VIB", "term": r"Vibration"},
-  {"abbr": r"VIP", "term": r"Vertical Intersection Point"},
-  {"abbr": r"VLE", "term": r"Maximum Landing Gear Extended Speed"},
-  {"abbr": r"VLS", "term": r"Lowest Selectable Speed"},
-  {"abbr": r"VLV", "term": r"Valve"},
-  {"abbr": r"VM", "term": r"Maneuvering Speed"},
-  {"abbr": r"VMAX", "term": r"Maximum Allowable Speed"},
-  {"abbr": r"VMCA", "term": r"Minimum Control Speed in the Air"},
-  {"abbr": r"VMCG", "term": r"Minimum Control Speed on Ground"},
-  {"abbr": r"VMCL", "term": r"Minimum Control Speed at Landing"},
-  {"abbr": r"VMIN", "term": r"Minimum Operating Speed"},
-  {"abbr": r"VMO", "term": r"Maximum Operating Speed"},
-  {"abbr": r"VMU", "term": r"Minimum Unstick Speed"},
-  {"abbr": r"VOR", "term": r"VHF Omnidirectional Range"},
-  {"abbr": r"VOR-D", "term": r"VOR-DME"},
-  {"abbr": r"VR", "term": r"Rotation Speed"},
-  {"abbr": r"VREF", "term": r"Landing Reference Speed"},
-  {"abbr": r"VSI", "term": r"Vertical Speed Indicator"},
-  {"abbr": r"VSV", "term": r"Variable Stator Vane"},
-  {"abbr": r"VU", "term": r"Visual Unit"},
-  {"abbr": r"WAI", "term": r"Wing Anti-Ice"},
-  {"abbr": r"WARN", "term": r"Warning"},
-  {"abbr": r"WBC", "term": r"Weight and Balance Computer"},
-  {"abbr": r"WBS", "term": r"Weight and Balance System"},
-  {"abbr": r"WGD", "term": r"Windshield Guidance Display"},
-  {"abbr": r"WHC", "term": r"Window Heat Computer"},
-  {"abbr": r"WNDW", "term": r"Window"},
-  {"abbr": r"WPT", "term": r"Waypoint"},
-  {"abbr": r"WSHLD", "term": r"Windshield"},
-  {"abbr": r"WT", "term": r"Weight"},
-  {"abbr": r"WTB", "term": r"Wing Tip Brake"},
-  {"abbr": r"WXR", "term": r"Weather Radar"},
-  {"abbr": r"XBLD", "term": r"Crossbleed"},
-  {"abbr": r"XCVR", "term": r"Transceiver"},
-  {"abbr": r"XFR", "term": r"Transfer"},
-  {"abbr": r"XMTR", "term": r"Transmitter"},
-  {"abbr": r"XPDR", "term": r"Transponder"},
-  {"abbr": r"XTK", "term": r"Crosstrack Error"},
-  {"abbr": r"ZFCG", "term": r"Zero Fuel Center of Gravity"},
-  {"abbr": r"ZFW", "term": r"Zero Fuel Weight"},
-  {"abbr": r"ZFWCG", "term": r"Zero Fuel Weight Center of Gravity field"}
-];
-
-// اللون السماوي الموحد لجميع العناوين والأيقونات الأساسية
-const Color cyanColor = Color(0xFF38BDF8);
-
 class AirbusDictionaryApp extends StatefulWidget {
-  final double? width;
-  final double? height;
-
-  final String? image1Url;
-  final String? image2Url;
-
-  final Future Function()? onTermsClick;
-  final Future Function()? onPrivacyClick;
-
   const AirbusDictionaryApp({
-    Key? key,
+    super.key,
     this.width,
     this.height,
     this.image1Url,
     this.image2Url,
     this.onTermsClick,
     this.onPrivacyClick,
-  }) : super(key: key);
+    this.onContactUsTap,
+  });
+
+  final double? width;
+  final double? height;
+  final String? image1Url;
+  final String? image2Url;
+  final Future Function()? onTermsClick;
+  final Future Function()? onPrivacyClick;
+  final Future Function()? onContactUsTap;
 
   @override
   State<AirbusDictionaryApp> createState() => _AirbusDictionaryAppState();
 }
 
+class _FcomEntry {
+  const _FcomEntry(this.abbr, this.term);
+
+  final String abbr;
+  final String term;
+}
+
 class _AirbusDictionaryAppState extends State<AirbusDictionaryApp> {
-  List<String> _savedAbbreviations = [];
+  // RevenueCat Config (Airbus Dictionary)
+  static const String _kAppleApiKey = 'appl_vRdzwUqnbvcphDMaEinQwJjRpSE';
+  static const String _kProEntitlementId = 'airbus_dictionary_pro';
+  static const String _kDefaultLifetimePackageId = '\u0024rc_lifetime';
+  static const String _kDirectProductId = 'com.airbusdictionary.pro.lifetime';
 
-  @override
-  void initState() {
-    super.initState();
-    _loadSavedItems();
-  }
+  // Design Palette
+  static const Color _kCyan = Color(0xFF38BDF8);
+  static const Color _kBgDark = Color(0xFF12141D);
+  static const Color _kSurfaceBar = Color(0xFF1A1D29);
+  static const Color _kSurfaceCard = Color(0xFF1F2332);
+  static const Color _kBorderSlate = Color(0xFF2D3748);
+  static const Color _kTextPrimary = Color(0xFFF1F5F9);
+  static const Color _kTextSecondary = Color(0xFF94A3B8);
+  static const Color _kSuccessTeal = Color(0xFF4DB6AC);
 
-  Future<void> _loadSavedItems() async {
-    final prefs = await SharedPreferences.getInstance();
-    setState(() {
-      _savedAbbreviations = prefs.getStringList('saved_abbrs') ?? [];
-    });
-  }
+  // Routes
+  static const int _routeHome = 0;
+  static const int _routeDictionary = 1;
+  static const int _routeSaved = 2;
+  static const int _routePaywall = 3;
 
-  Future<void> _toggleSave(String abbr) async {
-    final prefs = await SharedPreferences.getInstance();
-    setState(() {
-      if (_savedAbbreviations.contains(abbr)) {
-        _savedAbbreviations.remove(abbr);
-      } else {
-        _savedAbbreviations.add(abbr);
-      }
-    });
-    await prefs.setStringList('saved_abbrs', _savedAbbreviations);
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: widget.width,
-      height: widget.height,
-      child: MaterialApp(
-        debugShowCheckedModeBanner: false,
-        theme: ThemeData(
-          brightness: Brightness.dark,
-          scaffoldBackgroundColor: const Color(0xFF12141D),
-        ),
-        home: _HomeScreen(
-          image1Url: widget.image1Url,
-          image2Url: widget.image2Url,
-          onTermsClick: widget.onTermsClick,
-          onPrivacyClick: widget.onPrivacyClick,
-          savedAbbreviations: _savedAbbreviations,
-          onToggleSave: _toggleSave,
-        ),
-      ),
-    );
-  }
-}
-
-// ---------------------------------------------------------
-// 1. شاشة البداية (Home Screen)
-// ---------------------------------------------------------
-class _HomeScreen extends StatelessWidget {
-  final String? image1Url;
-  final String? image2Url;
-  final Future Function()? onTermsClick;
-  final Future Function()? onPrivacyClick;
-  final List<String> savedAbbreviations;
-  final Function(String) onToggleSave;
-
-  const _HomeScreen({
-    Key? key,
-    this.image1Url,
-    this.image2Url,
-    this.onTermsClick,
-    this.onPrivacyClick,
-    required this.savedAbbreviations,
-    required this.onToggleSave,
-  }) : super(key: key);
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: const Color(0xFF12141D),
-      appBar: AppBar(
-        elevation: 0,
-        backgroundColor: const Color(0xFF12141D),
-        title: const Text(
-          'Airbus Dictionary',
-          style: TextStyle(
-            fontSize: 26,
-            fontWeight: FontWeight.bold,
-            letterSpacing: 1.2,
-            color: cyanColor, // تم تغيير اللون ليكون سماوي
-          ),
-        ),
-      ),
-      body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-          child: Column(
-            children: [
-              // الكونتينر الأول: يأخذ مساحة كبيرة (Expanded)
-              Expanded(
-                child: _buildMenuCard(
-                  context: context,
-                  title: 'Airbus Abbreviations', // نص احترافي ومناسب
-                  subtitle:
-                      'Access the complete dictionary of Airbus operational acronyms and terminologies.',
-                  imageUrl: image1Url,
-                  onTap: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) => _DictionaryScreen(
-                          savedAbbreviations: savedAbbreviations,
-                          onToggleSave: onToggleSave,
-                        ),
-                      ),
-                    );
-                  },
-                ),
-              ),
-              const SizedBox(height: 20),
-              // الكونتينر الثاني: يأخذ مساحة كبيرة (Expanded)
-              Expanded(
-                child: _buildMenuCard(
-                  context: context,
-                  title: 'Saved Items',
-                  subtitle:
-                      'Review your bookmarked abbreviations and quick references anytime.',
-                  imageUrl: image2Url,
-                  onTap: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) => _SavedScreen(
-                          savedAbbreviations: savedAbbreviations,
-                          onToggleSave: onToggleSave,
-                        ),
-                      ),
-                    );
-                  },
-                ),
-              ),
-              const SizedBox(height: 10),
-              // الروابط أسفل الشاشة
-              Container(
-                padding:
-                    const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    GestureDetector(
-                      onTap: onTermsClick ?? () {},
-                      child: const Text(
-                        'Terms of use',
-                        style: TextStyle(
-                          color: Color(0xFF94A3B8),
-                          fontSize: 14,
-                          decoration: TextDecoration.underline,
-                        ),
-                      ),
-                    ),
-                    GestureDetector(
-                      onTap: onPrivacyClick ?? () {},
-                      child: const Text(
-                        'Privacy policy',
-                        style: TextStyle(
-                          color: Color(0xFF94A3B8),
-                          fontSize: 14,
-                          decoration: TextDecoration.underline,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              )
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  // تصميم الكونتينر
-  Widget _buildMenuCard({
-    required BuildContext context,
-    required String title,
-    required String subtitle,
-    required String? imageUrl,
-    required VoidCallback onTap,
-  }) {
-    // التعديل السحري هنا: تنظيف وتجهيز رابط الصورة الخاص بجيتهاب عشان الفلاتر يفهمه
-    String? finalImageUrl = imageUrl;
-    if (finalImageUrl != null && finalImageUrl.isNotEmpty) {
-      if (finalImageUrl.contains('github.com') &&
-          finalImageUrl.contains('/blob/')) {
-        finalImageUrl = finalImageUrl
-            .replaceFirst('github.com', 'raw.githubusercontent.com')
-            .replaceFirst('/blob/', '/');
-      }
-    }
-
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        width: double.infinity,
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(16),
-          color: const Color(0xFF1F2332),
-          image: (finalImageUrl != null && finalImageUrl.isNotEmpty)
-              ? DecorationImage(
-                  image: NetworkImage(finalImageUrl),
-                  fit: BoxFit.cover,
-                )
-              : null,
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withOpacity(0.5),
-              blurRadius: 10,
-              offset: const Offset(0, 5),
-            )
-          ],
-        ),
-        child: Container(
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(16),
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [
-                Colors.black.withOpacity(0.7),
-                Colors.black.withOpacity(0.2),
-                Colors.black.withOpacity(0.8),
-              ],
-            ),
-          ),
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                title,
-                style: const TextStyle(
-                  color: cyanColor, // توحيد اللون السماوي هنا أيضاً
-                  fontSize: 28,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-              const SizedBox(height: 12),
-              Text(
-                subtitle,
-                style: const TextStyle(
-                  color: Color(0xFFE2E8F0),
-                  fontSize: 15,
-                  height: 1.4,
-                ),
-              ),
-              const Spacer(),
-              const Align(
-                alignment: Alignment.bottomRight,
-                child:
-                    Icon(Icons.arrow_forward_ios, color: cyanColor, size: 24),
-              )
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-// ---------------------------------------------------------
-// 2. شاشة القاموس (Dictionary Screen)
-// ---------------------------------------------------------
-class _DictionaryScreen extends StatefulWidget {
-  final List<String> savedAbbreviations;
-  final Function(String) onToggleSave;
-
-  const _DictionaryScreen({
-    Key? key,
-    required this.savedAbbreviations,
-    required this.onToggleSave,
-  }) : super(key: key);
-
-  @override
-  State<_DictionaryScreen> createState() => _DictionaryScreenState();
-}
-
-class _DictionaryScreenState extends State<_DictionaryScreen> {
-  final TextEditingController _searchController = TextEditingController();
-  List<Map<String, String>> _filteredData = [];
-  String _selectedLetter = 'ALL';
-
-  final List<String> _alphabet = [
+  static const List<String> _alphabet = [
     'ALL',
     'A',
     'B',
@@ -1072,44 +91,887 @@ class _DictionaryScreenState extends State<_DictionaryScreen> {
     'V',
     'W',
     'X',
-    'Z'
+    'Z',
   ];
+
+  // Dictionary State
+  final TextEditingController _searchController = TextEditingController();
+  List<_FcomEntry> _filteredData = [];
+  List<String> _savedAbbreviations = [];
+  String _selectedLetter = 'ALL';
+
+  // Navigation State
+  int _currentRoute = _routeHome;
+  int? _pendingTargetRoute;
+
+  // RevenueCat State
+  bool _isPro = false;
+  bool _sessionPurchaseConfirmed = false;
+  bool _listenerAttached = false;
+  bool _isLoadingOfferings = false;
+  bool _isPurchasing = false;
+  bool _isRestoring = false;
+  Package? _lifetimePackage;
+  StoreProduct? _directProduct;
+  String? _livePriceString;
+  String? _lastLoadError;
+
+  // Status Banner State
+  String? _toastMessage;
+  Color _toastAccent = const Color(0xFFFFFFFF);
+  IconData _toastIcon = Icons.info_outline_rounded;
+  Timer? _toastTimer;
 
   @override
   void initState() {
     super.initState();
-    _filteredData = List.of(airbusData);
-    _searchController.addListener(_onSearchChanged);
+    _filteredData = List<_FcomEntry>.of(_AirbusFcomData.items);
+    _searchController.addListener(_applyFilters);
+    _loadSavedItems();
+    _initRevenueCatCheck();
   }
 
-  void _onSearchChanged() {
-    _applyFilters();
+  @override
+  void dispose() {
+    _toastTimer?.cancel();
+    _searchController.removeListener(_applyFilters);
+    _searchController.dispose();
+    if (_listenerAttached && !kIsWeb) {
+      try {
+        Purchases.removeCustomerInfoUpdateListener(_onCustomerInfoUpdated);
+      } catch (_) {}
+      _listenerAttached = false;
+    }
+    super.dispose();
   }
 
+  // ===========================================================================
+  // DICTIONARY SEARCH & BOOKMARKS
+  // ===========================================================================
   void _applyFilters() {
-    final query = _searchController.text.toLowerCase().trim();
+    final String query = _searchController.text.toLowerCase().trim();
+    if (!mounted) return;
     setState(() {
-      _filteredData = airbusData.where((item) {
-        final abbr = item['abbr'] ?? '';
-        final term = item['term'] ?? '';
-
-        final matchesQuery = abbr.toLowerCase().contains(query) ||
-            term.toLowerCase().contains(query);
-        final matchesLetter = _selectedLetter == 'ALL' ||
-            abbr.toUpperCase().startsWith(_selectedLetter);
-
+      _filteredData = _AirbusFcomData.items.where((_FcomEntry item) {
+        final bool matchesQuery = item.abbr.toLowerCase().contains(query) ||
+            item.term.toLowerCase().contains(query);
+        final bool matchesLetter = _selectedLetter == 'ALL' ||
+            item.abbr.toUpperCase().startsWith(_selectedLetter);
         return matchesQuery && matchesLetter;
       }).toList();
     });
   }
 
+  Future<void> _loadSavedItems() async {
+    final SharedPreferences prefs = await SharedPreferences.getInstance();
+    if (!mounted) return;
+    setState(() {
+      _savedAbbreviations = prefs.getStringList('saved_abbrs') ?? [];
+    });
+  }
+
+  Future<void> _toggleSave(String abbr) async {
+    final SharedPreferences prefs = await SharedPreferences.getInstance();
+    if (!mounted) return;
+    final List<String> updated = List<String>.from(_savedAbbreviations);
+    final bool wasSaved = updated.contains(abbr);
+    if (wasSaved) {
+      updated.remove(abbr);
+    } else {
+      updated.add(abbr);
+    }
+    setState(() {
+      _savedAbbreviations = updated;
+    });
+    await prefs.setStringList('saved_abbrs', updated);
+    _showToast(
+      wasSaved ? 'Removed from saved' : 'Saved successfully!',
+      isSuccess: !wasSaved,
+      isError: wasSaved,
+    );
+  }
+
+  // ===========================================================================
+  // REVENUECAT SYNC & BULLETPROOF UNLOCK
+  // ===========================================================================
+  bool _hasProAccess(CustomerInfo info) {
+    if (info.entitlements.active.containsKey(_kProEntitlementId)) {
+      return true;
+    }
+    if (info.entitlements.active.isNotEmpty) {
+      return true;
+    }
+    final String? loadedProductId =
+        _lifetimePackage?.storeProduct.identifier ?? _directProduct?.identifier;
+    if (info.allPurchasedProductIdentifiers.contains(_kDirectProductId) ||
+        (loadedProductId != null &&
+            info.allPurchasedProductIdentifiers.contains(loadedProductId))) {
+      return true;
+    }
+    for (final StoreTransaction tx in info.nonSubscriptionTransactions) {
+      if (tx.productIdentifier == _kDirectProductId ||
+          (loadedProductId != null &&
+              tx.productIdentifier == loadedProductId)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  CustomerInfo? _extractCustomerInfo(dynamic result) {
+    if (result is CustomerInfo) {
+      return result;
+    }
+    try {
+      final dynamic info = result.customerInfo;
+      if (info is CustomerInfo) {
+        return info;
+      }
+    } catch (_) {}
+    return null;
+  }
+
+  void _onCustomerInfoUpdated(CustomerInfo info) {
+    final bool hasPro = _hasProAccess(info);
+    if (!mounted) return;
+    if (hasPro || !_sessionPurchaseConfirmed) {
+      if (_isPro != hasPro) {
+        setState(() => _isPro = hasPro);
+      }
+    }
+  }
+
+  void _unlockProAccess({required String message}) {
+    _sessionPurchaseConfirmed = true;
+    if (!mounted) return;
+    HapticFeedback.heavyImpact();
+    final int destination = _currentRoute == _routePaywall
+        ? (_pendingTargetRoute ?? _routeHome)
+        : _currentRoute;
+    setState(() {
+      _isPro = true;
+      _pendingTargetRoute = null;
+      _currentRoute = destination;
+    });
+    _showToast(message, isSuccess: true);
+  }
+
+  Future<bool> _ensureConfigured() async {
+    if (kIsWeb) return false;
+    try {
+      final bool configured = await Purchases.isConfigured;
+      if (!configured) {
+        await Purchases.configure(PurchasesConfiguration(_kAppleApiKey));
+      }
+      if (!_listenerAttached) {
+        Purchases.addCustomerInfoUpdateListener(_onCustomerInfoUpdated);
+        _listenerAttached = true;
+      }
+      return true;
+    } catch (e) {
+      _lastLoadError = 'Config error: $e';
+      return false;
+    }
+  }
+
+  Future<void> _initRevenueCatCheck() async {
+    if (kIsWeb) return;
+    if (!await _ensureConfigured()) return;
+    await Future.wait([
+      _refreshEntitlementStatus(forceFresh: true),
+      _loadLifetimeOffering(),
+    ]);
+  }
+
+  Future<bool> _refreshEntitlementStatus({bool forceFresh = false}) async {
+    if (!await _ensureConfigured()) return _isPro;
+    try {
+      if (forceFresh) {
+        try {
+          await Purchases.invalidateCustomerInfoCache();
+        } catch (_) {}
+      }
+      final CustomerInfo info = await Purchases.getCustomerInfo();
+      final bool hasPro = _hasProAccess(info);
+      if (mounted && (hasPro || !_sessionPurchaseConfirmed)) {
+        setState(() => _isPro = hasPro);
+      }
+      return hasPro || _sessionPurchaseConfirmed;
+    } catch (_) {
+      return _isPro;
+    }
+  }
+
+  Future<void> _loadLifetimeOffering() async {
+    if (!await _ensureConfigured()) return;
+    if (mounted) {
+      setState(() {
+        _isLoadingOfferings = true;
+        _lastLoadError = null;
+      });
+    }
+    try {
+      final Offerings offerings = await Purchases.getOfferings();
+      final Offering? targetOffering = offerings.current ??
+          offerings.getOffering('default') ??
+          (offerings.all.values.isNotEmpty ? offerings.all.values.first : null);
+
+      if (targetOffering != null) {
+        final Package? pkg = targetOffering.lifetime ??
+            targetOffering.getPackage(_kDefaultLifetimePackageId) ??
+            (targetOffering.availablePackages.isNotEmpty
+                ? targetOffering.availablePackages.first
+                : null);
+
+        if (pkg != null && mounted) {
+          setState(() {
+            _lifetimePackage = pkg;
+            _livePriceString = pkg.storeProduct.priceString;
+            _lastLoadError = null;
+          });
+          return;
+        }
+      }
+
+      final List<StoreProduct> directProducts = await Purchases.getProducts(
+        [_kDirectProductId],
+        productCategory: ProductCategory.nonSubscription,
+      );
+
+      if (directProducts.isNotEmpty && mounted) {
+        setState(() {
+          _directProduct = directProducts.first;
+          _livePriceString = directProducts.first.priceString;
+          _lastLoadError = null;
+        });
+        return;
+      }
+
+      _lastLoadError = 'Apple returned 0 products for $_kDirectProductId';
+    } on PlatformException catch (e) {
+      final String detail = e.message ?? e.details?.toString() ?? 'Load error';
+      _lastLoadError = 'RC [${e.code}]: $detail';
+    } catch (e) {
+      _lastLoadError = 'Load error: $e';
+    } finally {
+      if (mounted) {
+        setState(() => _isLoadingOfferings = false);
+      }
+    }
+  }
+
+  Future<void> _handlePurchaseLifetime() async {
+    if (_isPurchasing || _isRestoring) return;
+    if (kIsWeb) {
+      _showToast('Purchases are available on iOS devices.');
+      return;
+    }
+
+    HapticFeedback.mediumImpact();
+    setState(() => _isPurchasing = true);
+
+    try {
+      if (_lifetimePackage == null && _directProduct == null) {
+        await _loadLifetimeOffering();
+      }
+      final Package? pkg = _lifetimePackage;
+      final StoreProduct? direct = _directProduct;
+
+      if (pkg == null && direct == null) {
+        if (mounted) {
+          _showToast(
+            _lastLoadError ??
+                'Unable to load product right now. Please try again.',
+            isError: true,
+          );
+        }
+        return;
+      }
+
+      final dynamic purchaseResult = (pkg != null)
+          ? await Purchases.purchasePackage(pkg)
+          : await Purchases.purchaseStoreProduct(direct!);
+
+      final CustomerInfo? directInfo = _extractCustomerInfo(purchaseResult);
+      bool hasPro = directInfo != null && _hasProAccess(directInfo);
+      if (!hasPro) {
+        hasPro = await _refreshEntitlementStatus(forceFresh: true);
+      }
+
+      _unlockProAccess(message: 'Lifetime Pro unlocked. Welcome aboard.');
+    } on PlatformException catch (e) {
+      final PurchasesErrorCode code = PurchasesErrorHelper.getErrorCode(e);
+      if (code == PurchasesErrorCode.productAlreadyPurchasedError) {
+        try {
+          await Purchases.invalidateCustomerInfoCache();
+        } catch (_) {}
+        try {
+          final CustomerInfo restoredInfo = await Purchases.restorePurchases();
+          if (_hasProAccess(restoredInfo)) {
+            _unlockProAccess(
+              message: 'Purchase restored. Full access unlocked.',
+            );
+            return;
+          }
+        } catch (_) {}
+      }
+      if (code != PurchasesErrorCode.purchaseCancelledError && mounted) {
+        final String errMsg = e.message ?? 'Please try again.';
+        _showToast('Purchase error [${e.code}]: $errMsg', isError: true);
+      }
+    } catch (e) {
+      if (mounted) {
+        _showToast('Error: $e', isError: true);
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _isPurchasing = false);
+      }
+    }
+  }
+
+  Future<void> _handleRestorePurchases() async {
+    if (_isRestoring || _isPurchasing) return;
+    if (kIsWeb) {
+      _showToast('Restore is available on iOS devices.');
+      return;
+    }
+
+    HapticFeedback.lightImpact();
+    setState(() => _isRestoring = true);
+
+    try {
+      if (!await _ensureConfigured()) return;
+      try {
+        await Purchases.invalidateCustomerInfoCache();
+      } catch (_) {}
+
+      final CustomerInfo info = await Purchases.restorePurchases();
+      final bool hasPro = _hasProAccess(info);
+      if (!mounted) return;
+
+      if (hasPro) {
+        _unlockProAccess(message: 'Purchase restored. Full access unlocked.');
+      } else {
+        _showToast('No previous purchase found for this account.');
+      }
+    } catch (_) {
+      if (mounted) {
+        _showToast(
+          'Restore failed. Check your connection and try again.',
+          isError: true,
+        );
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _isRestoring = false);
+      }
+    }
+  }
+
+  void _showToast(
+    String message, {
+    bool isSuccess = false,
+    bool isError = false,
+  }) {
+    _toastTimer?.cancel();
+    if (!mounted) return;
+    setState(() {
+      _toastMessage = message;
+      _toastAccent = isSuccess
+          ? _kSuccessTeal
+          : isError
+              ? const Color(0xFFFF5252)
+              : _kTextPrimary;
+      _toastIcon = isSuccess
+          ? Icons.check_circle_outline_rounded
+          : isError
+              ? Icons.error_outline_rounded
+              : Icons.info_outline_rounded;
+    });
+    _toastTimer = Timer(const Duration(seconds: 3), () {
+      if (mounted) {
+        setState(() => _toastMessage = null);
+      }
+    });
+  }
+
+  // ===========================================================================
+  // NAVIGATION & ACCESS GATING
+  // ===========================================================================
+  void _navigateTo(int route) {
+    if (_currentRoute == route) return;
+    setState(() => _currentRoute = route);
+  }
+
+  void _openPaywall({int? targetRoute}) {
+    if (targetRoute != null) {
+      _pendingTargetRoute = targetRoute;
+    }
+    if (_livePriceString == null && !_isLoadingOfferings && !kIsWeb) {
+      _loadLifetimeOffering();
+    }
+    setState(() => _currentRoute = _routePaywall);
+  }
+
+  Future<void> _handleProtectedCardTap(int targetRoute) async {
+    if (_isPro) {
+      _navigateTo(targetRoute);
+      return;
+    }
+    if (_livePriceString == null && !_isLoadingOfferings && !kIsWeb) {
+      _loadLifetimeOffering();
+    }
+    HapticFeedback.lightImpact();
+    _pendingTargetRoute = targetRoute;
+    await _showUnlockPromptDialog(targetRoute);
+  }
+
+  Future<void> _showUnlockPromptDialog(int targetRoute) async {
+    final bool isDictionary = targetRoute == _routeDictionary;
+    final String title = isDictionary ? 'Airbus Abbreviations' : 'Saved Items';
+    final String description = isDictionary
+        ? 'Unlock the complete Airbus FCOM dictionary with instant search, A-Z filtering, and offline access.'
+        : 'Unlock bookmarks to save, organize, and quickly review your most important Airbus abbreviations.';
+
+    await showGeneralDialog<void>(
+      context: context,
+      barrierDismissible: true,
+      barrierLabel: 'Unlock Pro',
+      barrierColor: const Color(0xB805070C),
+      transitionDuration: const Duration(milliseconds: 210),
+      pageBuilder: (dialogContext, anim1, anim2) {
+        return BackdropFilter(
+          filter: ui.ImageFilter.blur(sigmaX: 12, sigmaY: 12),
+          child: Center(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 24),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 360),
+                child: Material(
+                  color: Colors.transparent,
+                  child: Container(
+                    padding: const EdgeInsets.fromLTRB(24, 26, 24, 18),
+                    decoration: BoxDecoration(
+                      color: _kSurfaceCard,
+                      borderRadius: BorderRadius.circular(24),
+                      border: Border.all(color: _kBorderSlate),
+                      boxShadow: const [
+                        BoxShadow(
+                          color: Color(0x99000000),
+                          blurRadius: 32,
+                          offset: Offset(0, 14),
+                        ),
+                      ],
+                    ),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Center(
+                          child: Container(
+                            width: 48,
+                            height: 48,
+                            decoration: BoxDecoration(
+                              color: _kSurfaceBar,
+                              borderRadius: BorderRadius.circular(14),
+                              border: Border.all(color: _kBorderSlate),
+                            ),
+                            child: const Icon(
+                              Icons.lock_outline_rounded,
+                              color: _kTextPrimary,
+                              size: 22,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 18),
+                        Text(
+                          title,
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(
+                            color: _kTextPrimary,
+                            fontSize: 19,
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: -0.3,
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        Text(
+                          description,
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(
+                            color: _kTextSecondary,
+                            fontSize: 13.5,
+                            height: 1.45,
+                          ),
+                        ),
+                        const SizedBox(height: 22),
+                        SizedBox(
+                          height: 48,
+                          child: ElevatedButton(
+                            onPressed: () {
+                              Navigator.of(dialogContext).pop();
+                              _openPaywall(targetRoute: targetRoute);
+                            },
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: Colors.white,
+                              foregroundColor: _kBgDark,
+                              elevation: 0,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(13),
+                              ),
+                            ),
+                            child: const Text(
+                              'Unlock Now',
+                              style: TextStyle(
+                                fontSize: 14.5,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        TextButton(
+                          onPressed: () => Navigator.of(dialogContext).pop(),
+                          style: TextButton.styleFrom(
+                            foregroundColor: _kTextSecondary,
+                            padding: const EdgeInsets.symmetric(vertical: 8),
+                          ),
+                          child: const Text(
+                            'Not Now',
+                            style: TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+      },
+      transitionBuilder: (ctx, anim, secondaryAnim, child) {
+        final CurvedAnimation curved = CurvedAnimation(
+          parent: anim,
+          curve: Curves.easeOutCubic,
+          reverseCurve: Curves.easeInCubic,
+        );
+        return FadeTransition(
+          opacity: curved,
+          child: ScaleTransition(
+            scale: Tween<double>(begin: 0.94, end: 1.0).animate(curved),
+            child: child,
+          ),
+        );
+      },
+    );
+  }
+
+  // ===========================================================================
+  // ROOT BUILD
+  // ===========================================================================
   @override
   Widget build(BuildContext context) {
+    return Container(
+      width: widget.width ?? double.infinity,
+      height: widget.height ?? double.infinity,
+      color: _kBgDark,
+      child: Stack(
+        children: [
+          Positioned.fill(
+            child: AnimatedSwitcher(
+              duration: const Duration(milliseconds: 220),
+              switchInCurve: Curves.easeOutCubic,
+              switchOutCurve: Curves.easeInCubic,
+              child: _buildCurrentRoute(),
+            ),
+          ),
+          if (_toastMessage != null)
+            Positioned(
+              left: 20,
+              right: 20,
+              top: MediaQuery.of(context).padding.top + 12,
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 420),
+                  child: Material(
+                    color: Colors.transparent,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 11,
+                      ),
+                      decoration: BoxDecoration(
+                        color: _kSurfaceCard.withAlpha(245),
+                        borderRadius: BorderRadius.circular(13),
+                        border: Border.all(
+                          color: _toastAccent.withAlpha(105),
+                        ),
+                        boxShadow: const [
+                          BoxShadow(
+                            color: Color(0x66000000),
+                            blurRadius: 18,
+                            offset: Offset(0, 6),
+                          ),
+                        ],
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(_toastIcon, color: _toastAccent, size: 18),
+                          const SizedBox(width: 10),
+                          Flexible(
+                            child: Text(
+                              _toastMessage!,
+                              style: const TextStyle(
+                                color: _kTextPrimary,
+                                fontSize: 12.5,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildCurrentRoute() {
+    if (_currentRoute == _routeDictionary) {
+      return KeyedSubtree(
+        key: const ValueKey('route_dictionary'),
+        child: _buildDictionaryScreen(),
+      );
+    }
+    if (_currentRoute == _routeSaved) {
+      return KeyedSubtree(
+        key: const ValueKey('route_saved'),
+        child: _buildSavedScreen(),
+      );
+    }
+    if (_currentRoute == _routePaywall) {
+      return KeyedSubtree(
+        key: const ValueKey('route_paywall'),
+        child: _buildPaywallScreen(),
+      );
+    }
+    return KeyedSubtree(
+      key: const ValueKey('route_home'),
+      child: _buildHomeScreen(),
+    );
+  }
+
+  // ===========================================================================
+  // 1. HOME SCREEN
+  // ===========================================================================
+  Widget _buildHomeScreen() {
     return Scaffold(
-      backgroundColor: const Color(0xFF12141D),
+      backgroundColor: _kBgDark,
       appBar: AppBar(
         elevation: 0,
-        backgroundColor: const Color(0xFF1A1D29),
+        automaticallyImplyLeading: false,
+        backgroundColor: _kBgDark,
+        title: const Text(
+          'Airbus Dictionary',
+          style: TextStyle(
+            fontSize: 26,
+            fontWeight: FontWeight.bold,
+            letterSpacing: 1.2,
+            color: _kCyan,
+          ),
+        ),
+      ),
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+          child: Column(
+            children: [
+              Expanded(
+                child: _buildMenuCard(
+                  title: 'Airbus Abbreviations',
+                  subtitle:
+                      'Access the complete dictionary of Airbus operational acronyms and terminologies.',
+                  imageUrl: widget.image1Url,
+                  onTap: () => _handleProtectedCardTap(_routeDictionary),
+                ),
+              ),
+              const SizedBox(height: 20),
+              Expanded(
+                child: _buildMenuCard(
+                  title: 'Saved Items',
+                  subtitle:
+                      'Review your bookmarked abbreviations and quick references anytime.',
+                  imageUrl: widget.image2Url,
+                  onTap: () => _handleProtectedCardTap(_routeSaved),
+                ),
+              ),
+              const SizedBox(height: 10),
+              Container(
+                padding:
+                    const EdgeInsets.symmetric(vertical: 10, horizontal: 6),
+                child: Wrap(
+                  alignment: WrapAlignment.center,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: 14,
+                  runSpacing: 6,
+                  children: [
+                    if (!_isPro)
+                      GestureDetector(
+                        onTap: _isRestoring ? null : _handleRestorePurchases,
+                        child: Text(
+                          _isRestoring ? 'Restoring...' : 'Restore Purchase',
+                          style: const TextStyle(
+                            color: _kTextSecondary,
+                            fontSize: 13.5,
+                            fontWeight: FontWeight.w500,
+                            decoration: TextDecoration.underline,
+                            decorationColor: _kTextSecondary,
+                          ),
+                        ),
+                      ),
+                    GestureDetector(
+                      onTap: () async {
+                        await widget.onTermsClick?.call();
+                      },
+                      child: const Text(
+                        'Terms of use',
+                        style: TextStyle(
+                          color: _kTextSecondary,
+                          fontSize: 13.5,
+                          decoration: TextDecoration.underline,
+                          decorationColor: _kTextSecondary,
+                        ),
+                      ),
+                    ),
+                    GestureDetector(
+                      onTap: () async {
+                        await widget.onPrivacyClick?.call();
+                      },
+                      child: const Text(
+                        'Privacy policy',
+                        style: TextStyle(
+                          color: _kTextSecondary,
+                          fontSize: 13.5,
+                          decoration: TextDecoration.underline,
+                          decorationColor: _kTextSecondary,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildMenuCard({
+    required String title,
+    required String subtitle,
+    required String? imageUrl,
+    required VoidCallback onTap,
+  }) {
+    String? finalImageUrl = imageUrl;
+    if (finalImageUrl != null &&
+        finalImageUrl.contains('github.com') &&
+        finalImageUrl.contains('/blob/')) {
+      finalImageUrl = finalImageUrl
+          .replaceFirst('github.com', 'raw.githubusercontent.com')
+          .replaceFirst('/blob/', '/');
+    }
+
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        width: double.infinity,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(16),
+          color: _kSurfaceCard,
+          image: (finalImageUrl != null && finalImageUrl.isNotEmpty)
+              ? DecorationImage(
+                  image: NetworkImage(finalImageUrl),
+                  fit: BoxFit.cover,
+                )
+              : null,
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withAlpha(128),
+              blurRadius: 10,
+              offset: const Offset(0, 5),
+            ),
+          ],
+        ),
+        child: Container(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(16),
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [
+                Colors.black.withAlpha(178),
+                Colors.black.withAlpha(51),
+                Colors.black.withAlpha(204),
+              ],
+            ),
+          ),
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                title,
+                style: const TextStyle(
+                  color: _kCyan,
+                  fontSize: 28,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              const SizedBox(height: 12),
+              Text(
+                subtitle,
+                style: const TextStyle(
+                  color: Color(0xFFE2E8F0),
+                  fontSize: 15,
+                  height: 1.4,
+                ),
+              ),
+              const Spacer(),
+              const Align(
+                alignment: Alignment.bottomRight,
+                child: Icon(
+                  Icons.arrow_forward_ios,
+                  color: _kCyan,
+                  size: 24,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  // ===========================================================================
+  // 2. DICTIONARY SCREEN
+  // ===========================================================================
+  Widget _buildDictionaryScreen() {
+    return Scaffold(
+      backgroundColor: _kBgDark,
+      appBar: AppBar(
+        elevation: 0,
+        backgroundColor: _kSurfaceBar,
         centerTitle: true,
         title: const Text(
           'Airbus Dictionary',
@@ -1117,12 +979,15 @@ class _DictionaryScreenState extends State<_DictionaryScreen> {
             fontSize: 22,
             fontWeight: FontWeight.bold,
             letterSpacing: 1.2,
-            color: cyanColor,
+            color: _kCyan,
           ),
         ),
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: cyanColor),
-          onPressed: () => Navigator.pop(context),
+          icon: const Icon(Icons.arrow_back, color: _kCyan),
+          onPressed: () {
+            FocusScope.of(context).unfocus();
+            _navigateTo(_routeHome);
+          },
         ),
       ),
       body: SafeArea(
@@ -1130,7 +995,7 @@ class _DictionaryScreenState extends State<_DictionaryScreen> {
           children: [
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-              color: const Color(0xFF1A1D29),
+              color: _kSurfaceBar,
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
@@ -1140,15 +1005,15 @@ class _DictionaryScreenState extends State<_DictionaryScreen> {
                         width: 8,
                         height: 8,
                         decoration: const BoxDecoration(
-                          color: Color(0xFF4DB6AC),
+                          color: _kSuccessTeal,
                           shape: BoxShape.circle,
                         ),
                       ),
                       const SizedBox(width: 8),
                       const Text(
-                        'GLOBAL AIRBUS FLEETS', // تم تغيير الجملة لتكون عامة واحترافية
+                        'GLOBAL AIRBUS FLEETS',
                         style: TextStyle(
-                          color: Color(0xFF94A3B8),
+                          color: _kTextSecondary,
                           fontSize: 11,
                           fontWeight: FontWeight.w600,
                           letterSpacing: 1.0,
@@ -1160,14 +1025,14 @@ class _DictionaryScreenState extends State<_DictionaryScreen> {
                     padding:
                         const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                     decoration: BoxDecoration(
-                      color: cyanColor.withOpacity(0.12),
+                      color: _kCyan.withAlpha(31),
                       borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: cyanColor.withOpacity(0.3)),
+                      border: Border.all(color: _kCyan.withAlpha(77)),
                     ),
                     child: Text(
                       '${_filteredData.length} ITEMS',
                       style: const TextStyle(
-                        color: cyanColor,
+                        color: _kCyan,
                         fontSize: 11,
                         fontWeight: FontWeight.bold,
                       ),
@@ -1185,7 +1050,7 @@ class _DictionaryScreenState extends State<_DictionaryScreen> {
                   hintText: 'Search Airbus abbreviation or description...',
                   hintStyle:
                       const TextStyle(color: Color(0xFF64748B), fontSize: 13),
-                  prefixIcon: const Icon(Icons.search, color: cyanColor),
+                  prefixIcon: const Icon(Icons.search, color: _kCyan),
                   suffixIcon: _searchController.text.isNotEmpty
                       ? IconButton(
                           icon:
@@ -1202,11 +1067,11 @@ class _DictionaryScreenState extends State<_DictionaryScreen> {
                       const EdgeInsets.symmetric(vertical: 0, horizontal: 16),
                   enabledBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(12),
-                    borderSide: const BorderSide(color: Color(0xFF2D3748)),
+                    borderSide: const BorderSide(color: _kBorderSlate),
                   ),
                   focusedBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(12),
-                    borderSide: const BorderSide(color: cyanColor, width: 1.5),
+                    borderSide: const BorderSide(color: _kCyan, width: 1.5),
                   ),
                 ),
               ),
@@ -1218,8 +1083,8 @@ class _DictionaryScreenState extends State<_DictionaryScreen> {
                 padding: const EdgeInsets.symmetric(horizontal: 10),
                 itemCount: _alphabet.length,
                 itemBuilder: (context, index) {
-                  final letter = _alphabet[index];
-                  final isSelected = letter == _selectedLetter;
+                  final String letter = _alphabet[index];
+                  final bool isSelected = letter == _selectedLetter;
                   return Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 3),
                     child: ChoiceChip(
@@ -1228,19 +1093,16 @@ class _DictionaryScreenState extends State<_DictionaryScreen> {
                         style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.bold,
-                          color: isSelected
-                              ? const Color(0xFF12141D)
-                              : const Color(0xFF94A3B8),
+                          color: isSelected ? _kBgDark : _kTextSecondary,
                         ),
                       ),
                       selected: isSelected,
-                      selectedColor: cyanColor,
-                      backgroundColor: const Color(0xFF1A1D29),
+                      selectedColor: _kCyan,
+                      backgroundColor: _kSurfaceBar,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(8),
                         side: BorderSide(
-                          color:
-                              isSelected ? cyanColor : const Color(0xFF2D3748),
+                          color: isSelected ? _kCyan : _kBorderSlate,
                         ),
                       ),
                       showCheckmark: false,
@@ -1248,8 +1110,8 @@ class _DictionaryScreenState extends State<_DictionaryScreen> {
                         FocusScope.of(context).unfocus();
                         setState(() {
                           _selectedLetter = selected ? letter : 'ALL';
-                          _applyFilters();
                         });
+                        _applyFilters();
                       },
                     ),
                   );
@@ -1269,7 +1131,9 @@ class _DictionaryScreenState extends State<_DictionaryScreen> {
                           Text(
                             'No matching Airbus terms found',
                             style: TextStyle(
-                                color: Color(0xFF94A3B8), fontSize: 14),
+                              color: _kTextSecondary,
+                              fontSize: 14,
+                            ),
                           ),
                         ],
                       ),
@@ -1278,20 +1142,17 @@ class _DictionaryScreenState extends State<_DictionaryScreen> {
                       padding: const EdgeInsets.fromLTRB(12, 4, 12, 12),
                       itemCount: _filteredData.length,
                       itemBuilder: (context, index) {
-                        final item = _filteredData[index];
-                        final abbr = item['abbr'] ?? '';
-                        final isSaved =
-                            widget.savedAbbreviations.contains(abbr);
+                        final _FcomEntry item = _filteredData[index];
+                        final String abbr = item.abbr;
+                        final String term = item.term;
+                        final bool isSaved = _savedAbbreviations.contains(abbr);
 
                         return Container(
                           margin: const EdgeInsets.only(bottom: 8),
                           decoration: BoxDecoration(
-                            color: const Color(0xFF1F2332),
+                            color: _kSurfaceCard,
                             borderRadius: BorderRadius.circular(10),
-                            border: Border.all(
-                              color: const Color(0xFF2D3748),
-                              width: 1,
-                            ),
+                            border: Border.all(color: _kBorderSlate),
                           ),
                           child: ListTile(
                             contentPadding: const EdgeInsets.symmetric(
@@ -1299,7 +1160,7 @@ class _DictionaryScreenState extends State<_DictionaryScreen> {
                             title: Text(
                               abbr,
                               style: const TextStyle(
-                                color: cyanColor,
+                                color: _kCyan,
                                 fontWeight: FontWeight.bold,
                                 fontSize: 16,
                                 fontFamily: 'monospace',
@@ -1308,7 +1169,7 @@ class _DictionaryScreenState extends State<_DictionaryScreen> {
                             subtitle: Padding(
                               padding: const EdgeInsets.only(top: 4),
                               child: Text(
-                                item['term'] ?? '',
+                                term,
                                 style: const TextStyle(
                                   color: Color(0xFFE2E8F0),
                                   fontSize: 13.5,
@@ -1323,17 +1184,11 @@ class _DictionaryScreenState extends State<_DictionaryScreen> {
                                   icon: const Icon(Icons.copy_rounded,
                                       size: 18, color: Color(0xFF64748B)),
                                   onPressed: () {
-                                    Clipboard.setData(ClipboardData(
-                                        text:
-                                            '${item['abbr']} - ${item['term']}'));
-                                    ScaffoldMessenger.of(context).showSnackBar(
-                                      SnackBar(
-                                        content:
-                                            Text('Copied: ${item['abbr']}'),
-                                        backgroundColor: cyanColor,
-                                        duration: const Duration(seconds: 1),
-                                      ),
+                                    Clipboard.setData(
+                                      ClipboardData(text: '$abbr - $term'),
                                     );
+                                    _showToast('Copied: $abbr',
+                                        isSuccess: true);
                                   },
                                 ),
                                 IconButton(
@@ -1343,23 +1198,10 @@ class _DictionaryScreenState extends State<_DictionaryScreen> {
                                         : Icons.bookmark_border,
                                     size: 22,
                                     color: isSaved
-                                        ? cyanColor
+                                        ? _kCyan
                                         : const Color(0xFF64748B),
                                   ),
-                                  onPressed: () {
-                                    widget.onToggleSave(abbr);
-                                    ScaffoldMessenger.of(context).showSnackBar(
-                                      SnackBar(
-                                        content: Text(isSaved
-                                            ? 'Removed from saved'
-                                            : 'Saved successfully!'),
-                                        backgroundColor: isSaved
-                                            ? Colors.redAccent
-                                            : const Color(0xFF4DB6AC),
-                                        duration: const Duration(seconds: 1),
-                                      ),
-                                    );
-                                  },
+                                  onPressed: () => _toggleSave(abbr),
                                 ),
                               ],
                             ),
@@ -1374,38 +1216,19 @@ class _DictionaryScreenState extends State<_DictionaryScreen> {
     );
   }
 
-  @override
-  void dispose() {
-    _searchController.removeListener(_onSearchChanged);
-    _searchController.dispose();
-    super.dispose();
-  }
-}
-
-// ---------------------------------------------------------
-// 3. شاشة الاختصارات المحفوظة (Saved Items Screen)
-// ---------------------------------------------------------
-class _SavedScreen extends StatelessWidget {
-  final List<String> savedAbbreviations;
-  final Function(String) onToggleSave;
-
-  const _SavedScreen({
-    Key? key,
-    required this.savedAbbreviations,
-    required this.onToggleSave,
-  }) : super(key: key);
-
-  @override
-  Widget build(BuildContext context) {
-    final savedData = airbusData
-        .where((item) => savedAbbreviations.contains(item['abbr']))
+  // ===========================================================================
+  // 3. SAVED ITEMS SCREEN
+  // ===========================================================================
+  Widget _buildSavedScreen() {
+    final List<_FcomEntry> savedData = _AirbusFcomData.items
+        .where((_FcomEntry item) => _savedAbbreviations.contains(item.abbr))
         .toList();
 
     return Scaffold(
-      backgroundColor: const Color(0xFF12141D),
+      backgroundColor: _kBgDark,
       appBar: AppBar(
         elevation: 0,
-        backgroundColor: const Color(0xFF1A1D29),
+        backgroundColor: _kSurfaceBar,
         centerTitle: true,
         title: const Text(
           'Saved Items',
@@ -1413,12 +1236,12 @@ class _SavedScreen extends StatelessWidget {
             fontSize: 22,
             fontWeight: FontWeight.bold,
             letterSpacing: 1.2,
-            color: cyanColor,
+            color: _kCyan,
           ),
         ),
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: cyanColor),
-          onPressed: () => Navigator.pop(context),
+          icon: const Icon(Icons.arrow_back, color: _kCyan),
+          onPressed: () => _navigateTo(_routeHome),
         ),
       ),
       body: SafeArea(
@@ -1432,7 +1255,10 @@ class _SavedScreen extends StatelessWidget {
                     SizedBox(height: 16),
                     Text(
                       'No saved items yet.',
-                      style: TextStyle(color: Color(0xFF94A3B8), fontSize: 16),
+                      style: TextStyle(
+                        color: _kTextSecondary,
+                        fontSize: 16,
+                      ),
                     ),
                   ],
                 ),
@@ -1441,18 +1267,16 @@ class _SavedScreen extends StatelessWidget {
                 padding: const EdgeInsets.all(12),
                 itemCount: savedData.length,
                 itemBuilder: (context, index) {
-                  final item = savedData[index];
-                  final abbr = item['abbr'] ?? '';
+                  final _FcomEntry item = savedData[index];
+                  final String abbr = item.abbr;
+                  final String term = item.term;
 
                   return Container(
                     margin: const EdgeInsets.only(bottom: 8),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF1F2332),
+                      color: _kSurfaceCard,
                       borderRadius: BorderRadius.circular(10),
-                      border: Border.all(
-                        color: const Color(0xFF2D3748),
-                        width: 1,
-                      ),
+                      border: Border.all(color: _kBorderSlate),
                     ),
                     child: ListTile(
                       contentPadding: const EdgeInsets.symmetric(
@@ -1460,7 +1284,7 @@ class _SavedScreen extends StatelessWidget {
                       title: Text(
                         abbr,
                         style: const TextStyle(
-                          color: cyanColor,
+                          color: _kCyan,
                           fontWeight: FontWeight.bold,
                           fontSize: 16,
                           fontFamily: 'monospace',
@@ -1469,7 +1293,7 @@ class _SavedScreen extends StatelessWidget {
                       subtitle: Padding(
                         padding: const EdgeInsets.only(top: 4),
                         child: Text(
-                          item['term'] ?? '',
+                          term,
                           style: const TextStyle(
                             color: Color(0xFFE2E8F0),
                             fontSize: 13.5,
@@ -1480,16 +1304,7 @@ class _SavedScreen extends StatelessWidget {
                       trailing: IconButton(
                         icon: const Icon(Icons.delete_outline,
                             size: 22, color: Colors.redAccent),
-                        onPressed: () {
-                          onToggleSave(abbr);
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(
-                              content: Text('Removed from saved'),
-                              backgroundColor: Colors.redAccent,
-                              duration: Duration(seconds: 1),
-                            ),
-                          );
-                        },
+                        onPressed: () => _toggleSave(abbr),
                       ),
                     ),
                   );
@@ -1498,4 +1313,594 @@ class _SavedScreen extends StatelessWidget {
       ),
     );
   }
+
+  // ===========================================================================
+  // 4. CLEAN MINIMALIST PAYWALL SCREEN
+  // ===========================================================================
+  Widget _buildPaywallScreen() {
+    return Scaffold(
+      backgroundColor: _kBgDark,
+      body: SafeArea(
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final bool isTablet = constraints.maxWidth >= 650;
+            return CustomScrollView(
+              physics: const ClampingScrollPhysics(),
+              slivers: [
+                SliverFillRemaining(
+                  hasScrollBody: false,
+                  child: Padding(
+                    padding: EdgeInsets.fromLTRB(
+                      isTablet ? 36 : 24,
+                      12,
+                      isTablet ? 36 : 24,
+                      20,
+                    ),
+                    child: Center(
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 440),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.end,
+                              children: [
+                                Material(
+                                  color: Colors.transparent,
+                                  child: InkWell(
+                                    onTap: () => _navigateTo(_routeHome),
+                                    borderRadius: BorderRadius.circular(20),
+                                    child: Container(
+                                      width: 34,
+                                      height: 34,
+                                      decoration: BoxDecoration(
+                                        color: _kSurfaceCard,
+                                        shape: BoxShape.circle,
+                                        border:
+                                            Border.all(color: _kBorderSlate),
+                                      ),
+                                      child: const Icon(
+                                        Icons.close_rounded,
+                                        color: _kTextSecondary,
+                                        size: 18,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const Spacer(flex: 2),
+                            Center(
+                              child: Container(
+                                width: 56,
+                                height: 56,
+                                decoration: BoxDecoration(
+                                  color: _kSurfaceCard,
+                                  borderRadius: BorderRadius.circular(16),
+                                  border: Border.all(color: _kBorderSlate),
+                                ),
+                                child: const Icon(
+                                  Icons.menu_book_rounded,
+                                  color: _kCyan,
+                                  size: 26,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: 22),
+                            const Text(
+                              'Airbus Dictionary Pro',
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                color: _kTextPrimary,
+                                fontSize: 27,
+                                fontWeight: FontWeight.w800,
+                                letterSpacing: -0.6,
+                              ),
+                            ),
+                            const SizedBox(height: 8),
+                            const Text(
+                              'Pay once. Own it forever.',
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                color: _kTextSecondary,
+                                fontSize: 15,
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
+                            const SizedBox(height: 30),
+                            Padding(
+                              padding:
+                                  const EdgeInsets.symmetric(horizontal: 6),
+                              child: Column(
+                                children: [
+                                  _buildPaywallFeatureLine(
+                                    'Complete Airbus FCOM abbreviations library',
+                                  ),
+                                  const SizedBox(height: 14),
+                                  _buildPaywallFeatureLine(
+                                    'Instant keyword search & A-Z quick filter',
+                                  ),
+                                  const SizedBox(height: 14),
+                                  _buildPaywallFeatureLine(
+                                    'Bookmark & organize your Saved Items list',
+                                  ),
+                                  const SizedBox(height: 14),
+                                  _buildPaywallFeatureLine(
+                                    '100% offline cockpit access & one-tap copy',
+                                  ),
+                                  const SizedBox(height: 14),
+                                  _buildPaywallFeatureLine(
+                                    'One-time payment - all future updates free',
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const Spacer(flex: 3),
+                            const SizedBox(height: 26),
+                            InkWell(
+                              onTap: (_livePriceString == null &&
+                                      !_isLoadingOfferings &&
+                                      !kIsWeb)
+                                  ? _loadLifetimeOffering
+                                  : null,
+                              borderRadius: BorderRadius.circular(16),
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 18,
+                                  vertical: 16,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: _kSurfaceCard,
+                                  borderRadius: BorderRadius.circular(16),
+                                  border: Border.all(color: _kBorderSlate),
+                                ),
+                                child: Row(
+                                  children: [
+                                    const Expanded(
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Text(
+                                            'Lifetime Access',
+                                            style: TextStyle(
+                                              color: _kTextPrimary,
+                                              fontSize: 15.5,
+                                              fontWeight: FontWeight.w700,
+                                            ),
+                                          ),
+                                          SizedBox(height: 3),
+                                          Text(
+                                            'One-time purchase • No subscription',
+                                            style: TextStyle(
+                                              color: _kTextSecondary,
+                                              fontSize: 12,
+                                              fontWeight: FontWeight.w500,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                    const SizedBox(width: 12),
+                                    if (_isLoadingOfferings)
+                                      const SizedBox(
+                                        width: 18,
+                                        height: 18,
+                                        child: CircularProgressIndicator(
+                                          strokeWidth: 2,
+                                          valueColor:
+                                              AlwaysStoppedAnimation<Color>(
+                                            _kTextSecondary,
+                                          ),
+                                        ),
+                                      )
+                                    else if (_livePriceString != null)
+                                      Text(
+                                        _livePriceString!,
+                                        style: const TextStyle(
+                                          color: _kTextPrimary,
+                                          fontSize: 20,
+                                          fontWeight: FontWeight.w800,
+                                        ),
+                                      )
+                                    else
+                                      const Text(
+                                        'Once',
+                                        style: TextStyle(
+                                          color: _kTextSecondary,
+                                          fontSize: 14,
+                                          fontWeight: FontWeight.w700,
+                                        ),
+                                      ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: 14),
+                            SizedBox(
+                              height: 54,
+                              child: ElevatedButton(
+                                onPressed: _isPurchasing
+                                    ? null
+                                    : _handlePurchaseLifetime,
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor: Colors.white,
+                                  disabledBackgroundColor:
+                                      const Color(0xCCFFFFFF),
+                                  foregroundColor: _kBgDark,
+                                  elevation: 0,
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(15),
+                                  ),
+                                ),
+                                child: _isPurchasing
+                                    ? const SizedBox(
+                                        width: 20,
+                                        height: 20,
+                                        child: CircularProgressIndicator(
+                                          strokeWidth: 2.2,
+                                          valueColor:
+                                              AlwaysStoppedAnimation<Color>(
+                                            _kBgDark,
+                                          ),
+                                        ),
+                                      )
+                                    : Text(
+                                        _livePriceString != null
+                                            ? 'Unlock Lifetime • $_livePriceString'
+                                            : 'Unlock Lifetime',
+                                        style: const TextStyle(
+                                          fontSize: 15.5,
+                                          fontWeight: FontWeight.w700,
+                                        ),
+                                      ),
+                              ),
+                            ),
+                            const SizedBox(height: 18),
+                            Wrap(
+                              alignment: WrapAlignment.center,
+                              crossAxisAlignment: WrapCrossAlignment.center,
+                              spacing: 2,
+                              runSpacing: 4,
+                              children: [
+                                _buildPaywallFooterAction(
+                                  label: _isRestoring
+                                      ? 'Restoring...'
+                                      : 'Restore Purchase',
+                                  onTap: _isRestoring
+                                      ? () {}
+                                      : _handleRestorePurchases,
+                                ),
+                                _buildPaywallDot(),
+                                _buildPaywallFooterAction(
+                                  label: 'Privacy Policy',
+                                  onTap: () async {
+                                    await widget.onPrivacyClick?.call();
+                                  },
+                                ),
+                                _buildPaywallDot(),
+                                _buildPaywallFooterAction(
+                                  label: 'Terms of Use',
+                                  onTap: () async {
+                                    await widget.onTermsClick?.call();
+                                  },
+                                ),
+                                _buildPaywallDot(),
+                                _buildPaywallFooterAction(
+                                  label: 'Contact Us',
+                                  onTap: () async {
+                                    await widget.onContactUsTap?.call();
+                                  },
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            );
+          },
+        ),
+      ),
+    );
+  }
+
+  Widget _buildPaywallFeatureLine(String text) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        Container(
+          width: 22,
+          height: 22,
+          decoration: BoxDecoration(
+            color: _kSurfaceCard,
+            shape: BoxShape.circle,
+            border: Border.all(color: _kBorderSlate),
+          ),
+          child: const Icon(
+            Icons.check_rounded,
+            color: _kCyan,
+            size: 13,
+          ),
+        ),
+        const SizedBox(width: 13),
+        Expanded(
+          child: Text(
+            text,
+            style: const TextStyle(
+              color: _kTextPrimary,
+              fontSize: 14,
+              fontWeight: FontWeight.w500,
+              height: 1.3,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildPaywallFooterAction({
+    required String label,
+    required VoidCallback onTap,
+  }) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(6),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+        child: Text(
+          label,
+          style: const TextStyle(
+            color: _kTextSecondary,
+            fontSize: 11.5,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildPaywallDot() {
+    return const Padding(
+      padding: EdgeInsets.symmetric(horizontal: 2),
+      child: Text(
+        '•',
+        style: TextStyle(
+          color: _kBorderSlate,
+          fontSize: 13,
+          fontWeight: FontWeight.bold,
+        ),
+      ),
+    );
+  }
+}
+
+// =============================================================================
+// COMPLETE AIRBUS FCOM DATASET (UNABRIDGED)
+// =============================================================================
+class _AirbusFcomData {
+  static final List<_FcomEntry> items =
+      _blob.split(';').where((String s) => s.contains('|')).map((String e) {
+    final int idx = e.indexOf('|');
+    return _FcomEntry(
+      e.substring(0, idx),
+      e.substring(idx + 1),
+    );
+  }).toList(growable: false);
+
+  static const String _blob =
+      'A\u003EB|A is greater than B;A≥B|A is greater than or equal to B;A\u003CB|A is less than B;'
+      'A≤B|A is less than or equal to B;A/BRK|Autobrake;A/C|Aircraft;A/P|Autopilot;AP|Autopilot;'
+      'A/S|Airspeed;A/SKID|Anti-skid;A/THR|Auto Thrust;AA|Airworthiness Authorities;AB|Abort;'
+      'ABCU|Alternate Braking Control Unit;ABN|Abnormal;ABV|Above;AC|Alternating Current;'
+      'ACARS|ARINC Communication Addressing and Reporting System;ACAS|Airborne Collision Avoidance System;'
+      'ACCEL|Acceleration;ACC|Active Clearance Control;ACCU|Accumulator;ACP|Audio Control Panel;'
+      'ACSC|Air Conditioning System Controller;ACT|Additional Center Tank;ADF|Automatic Direction Finder;'
+      'ADIRS|Air Data Inertial Reference System;ADIRU|Air Data Inertial Reference Unit;'
+      'ADM|Air Data Module;ADR|Air Data Reference;ADS-B|Automatic Dependent Surveillance-Broadcast;'
+      'ADV|Advisory;AEVC|Avionic Equipment Ventilation Controller;AFM|Airplane Flight Manual;'
+      'AFS|Auto Flight System;AGL|Above Ground Level;AIDS|Aircraft Integrated Data System;'
+      'AIL|Aileron;AIME|Autonomous Integrity Monitoring Extrapolation;AIU|Audio Interface Unit;'
+      'ALT|Altitude;ALTN|Alternate;AMI|Airline Modifiable Information;AMU|Audio Management Unit;'
+      'ANT|Antenna;AOA|Angle of Attack;AOC|Airline Operational Control;APP|Approach;APPR|Approach;'
+      'APPU|Asymmetry Position Pick-off Unit;APU|Auxiliary Power Unit;AR|Authorization Required;'
+      'ARINC|Aeronautical Radio Incorporated;ARN|Aircraft Registration Number;'
+      'ARP|Aerospace Recommended Practice;ARPT|Airport;ASAP|As Soon As Possible;'
+      'ASI|Air Speed Indicator;ASP|Audio Selector Panel;ATC|Air Traffic Control;'
+      'ATM|Air Traffic Management;ATN|Aeronautical Telecommunications Network;'
+      'ATE|Automatic Test Equipment;ATIS|Airbus Technical Information System;ATS|Auto Thrust System;'
+      'ATSAW|Airborne Traffic Situational Awareness;ATSU|Air Traffic Service Unit;ATT|Attitude;'
+      'AUTO|Automatic;AVNCS|Avionics;AWY|Airway;B/C|Back Course;BARO|Barometric;BAT|Battery;'
+      'BCL|Battery Charge Limiter;BCDS|Bite Centralized Data System;BCU|Backup Control Unit;'
+      'BDDV|Brake Dual Distribution Valve;BITE|Built-In Test Equipment;BIU|BITE Interface Unit;'
+      'BFE|Buyer Furnished Equipment;BFO|Beat Frequency Oscillator;BMC|Bleed Monitoring Computer;'
+      'BNR|Binary;BRG|Bearing;BRK|Brake;BRT|Bright;BSCU|Braking Steering Control Unit;'
+      'BTC|Bus Tie Contactor;BTL|Bottle;BUS|Busbar;C/B|Circuit Breaker;CB|Circuit Breaker;'
+      'C/L|Checklist;CL|Checklist;CAB|Cabin;CAPT|Captain, Capture;CAS|Calibrated Airspeed;'
+      'CAT|Category;CBMS|Circuit Breaker Monitoring System;CCD|Cursor Control Device;'
+      'CDL|Configuration Deviation List;CDLS|Cockpit Door Locking System;'
+      'CDSS|Cockpit Door Surveillance System;CDU|Control Display Unit;CF|Cost of Fuel;'
+      'CFDIU|Centralized Fault Display Interface Unit;CFDS|Centralized Fault Display System;'
+      'CG|Center of Gravity;CHAN|Channel;CHG|Change;CHK|Check;CI|Cost Index;'
+      'CIDS|Cabin Intercommunication Data System;CKPT|Cockpit;CLB|Climb;CLR|Clear;CLSD|Closed;'
+      'CM1(2)|Crewmember 1 (left seat) or 2 (right seat);CM1|Crewmember 1 (left seat);'
+      'CM2|Crewmember 2 (right seat);CMPTR|Computer;'
+      'CMS|Constant Mach Segment / Centralized Maintenance System;CNSU|Cabin Network Server Unit;'
+      'CO|Company;CO RTE|Company Route;COND|Conditioning;CONF|Configuration;CONT|Continuous;'
+      'CPC|Cabin Pressure Controller;CPCU|Cabin Pressure Controller Unit;'
+      'CPDLC|Controller-Pilot Data Link Communication;CRC|Continuous Repetitive Chime;CRG|Cargo;'
+      'CRS|Course;CRT|Cathode Ray Tube;CRZ|Cruise;CSAS|Conditioned Service Air System;'
+      'CSCU|Cargo Smoke Control Unit;CSD|Constant Speed Drive;CSMG|Constant Speed Motor/Generator;'
+      'CSTR|Constraint;CT|Cost of Time;CTL|Control;CTL PNL|Control Panel;CTR|Center;'
+      'CVR|Cockpit Voice Recorder;DA|Drift Angle;DAC|Digital to Analog Converter;'
+      'DAR|Digital AIDS Recorder;DC|Direct Current;DCDU|Datalink Control and Display Unit;'
+      'DCL|Digital Cabin Logbook;DDRM|Digital Distance and Radio Magnetic Indicator;'
+      'DECEL|Deceleration;DES|Descent;DEST|Destination;DET|Detection, Detector;'
+      'DFA|Delayed Flap Approach;DFDR|Digital Flight Data Recorder;DH|Decision Height;'
+      'DIR|Direction;DIR TO|Direct To;DISC|Disconnect;DISCH|Discharge;DIST|Distance;'
+      'DITS|Digital Information Transfer System;DIV|Diverter;DMC|Display Management Computer;'
+      'DME|Distance Measuring Equipment;DMU|Data Management Unit (Aids);DN|Down;'
+      'DSDL|Dedicated Serial Data Link;DTG|Distance To Go;DTO|Derated Takeoff;'
+      'DU|Display Unit / Documentary Unit;EWD|Engine/Warning Display;'
+      'ECAM|Electronic Centralized Aircraft Monitoring;ECAS|Emergency Cockpit Alerting System;'
+      'ECB|Electronic Control Box (APU);ECM|Engine Condition Monitoring;ECON|Economic;'
+      'ECP|ECAM Control Panel;ECS|Environmental Control System;ECU|Engine Control Unit;'
+      'EDP|Engine-Driven Pump;EEC|Electronic Engine Computer;EFB|Electronic Flight Bag;'
+      'EFCS|Electronic Flight Control System;EFIS|Electronic Flight Instruments System;'
+      'EFOB|Estimated Fuel On Board;EGPWS|Enhanced Ground Proximity Warning System;'
+      'EGT|Exhaust Gas Temperature;EIS|Electronic Instruments System;EIU|Engine Interface Unit;'
+      'ELAC|Elevator Aileron Computer;ELEC|Electrics;ELT|Emergency Locator Transmitter;'
+      'ELEV|Elevator;ELV|Elevation;EMER|Emergency;EMER GEN|Emergency Generator;ENG|Engine;'
+      'EO|Engine-Out;EOSID|Engine-Out Standard Instrument Departure;'
+      'EPE|Estimated Position Error (equal to EPU);EPR|Engine Pressure Ratio;'
+      'EPU|Emergency Power Unit / Estimated Position Uncertainty;EROPS|Extended Range Operation;'
+      'ESS|Essential;EST|Estimated;ETA|Estimated Time of Arrival;ETE|Estimated Time Enroute;'
+      'ETOPS|Extended Twin Operations;ETP|Equal Time Point;EVMU|Engine Vibration Monitoring Unit;'
+      'E/WD|Engine/Warning Display;EXP|Expedite;EXT PWR|External Power;EXTN|Extension;F|Fuel;'
+      'FAA|Federal Aviation Administration;FAP|Forward Attendant Panel;F/C|Flight Crew;'
+      'F/O|First Officer;FO|First Officer;FAC|Flight Augmentation Computer;'
+      'FADEC|Full Authority Digital Engine Control System;FAF|Final Approach Fix;'
+      'FAR|Federal Aviation Regulations;FAV|Fan Air Valve;FCDC|Flight Control Data Concentrator;'
+      'FCMS|Fuel Control and Monitoring System;FCOM|Flight Crew Operating Manual;'
+      'FCU|Flight Control Unit;FD|Flight Director;FDIMU|Flight Data Interface and Management Unit;'
+      'FDIU|Flight Data Interface Unit;FDU|Fire Detection Unit;FEP|Final End Point;FF|Fuel Flow;'
+      'FG|Flight Guidance;FGC|Flight Guidance Computer;F-G/S|FLS Glide Slope;'
+      'FIDS|Fault Isolation and Detection System;FL|Flight Level;FLHV|Fuel Lower Heating Value;'
+      'F-LOC|FLS Localizer;FLP|Flap;FLS|FMS Landing System;FLT|Flight;F/CTL|Flight Control;'
+      'FLT CTL|Flight Control;FLXTO|Flexible Takeoff;FM|Flight Management;'
+      'FMA|Flight Mode Annunciator;FMGC|Flight Management and Guidance Computer;'
+      'FMGS|Flight Management and Guidance System;FMS|Flight Management System;FNL|Final;'
+      'FOB|Fuel On Board;FOM|Figure Of Merit;FPA|Flight Path Angle;F-PLN|Flight Plan;'
+      'FPD|Flight Path Director;FPPU|Feedback Position Pick-off Unit;FPV|Flight Path Vector;'
+      'FQI|Fuel Quantity Indication;FQU|Fuel Quantity Unit;FREQ|Frequency;FRT|Front;'
+      'FRV|Fuel Return Valve;FU|Fuel Used;FWC|Flight Warning Computer;FWD|Forward;'
+      'FWS|Flight Warning System;G/S|Glideslope;GA|Go-Around;'
+      'GAPCU|Ground and Auxiliary Power Control Unit;GBAS|Ground Based Augmentation System;'
+      'GCU|Generator Control Unit;GDU|Group of Documentary Unit;GEN|Generator;'
+      'GES|Ground Earth Station;GLC|Generator Line Contactor;GLS|GBAS / GNSS Landing System;'
+      'GMT|Greenwich Mean Time;GND|Ground;GND TEMP|Ground Temperature;'
+      'GPCU|Ground Power Control Unit;GPIRS|Global Positioning and Inertial Reference System;'
+      'GPS|Global Positioning System;GPWS|Ground Proximity Warning System;GRND|Ground;'
+      'GRP|Geographic Reference Point;GRVTY|Gravity;GS|Ground Speed;GW|Gross Weight;'
+      'HC|Harness Connector;HCU|Hydraulic Control Unit;HDG|Heading;HDG/S|Heading Selected;'
+      'HDL|Handle;HF|High Frequency;HI|High;HLD|Hold;'
+      'HM|Holding Pattern with a Manual Termination;HMU|Hydra-Mechanical Unit;'
+      'HMS|Heat Management System;HP|High Pressure;HPA|Hectopascal;HPV|High Pressure Valve;'
+      'HUD|Head Up Display;HYD|Hydraulic;I/O|Inputs/Outputs;IVP|Input or Intercept Profile;'
+      'IAF|Initial Approach Fix;IAS|Indicated Airspeed;'
+      'IATA|International Air Transport Association;ICAO|International Civil Aviation Organization;'
+      'IDENT|Identification;IDG|Integrated Drive Generator;IFE|In Flight Entertainment;'
+      'IFR|Instrument Flight Rules;IGGS|Inert Gas Generation System;IGN|Ignition;'
+      'ILS|Instrument Landing System;IM|Inner Marker;IMM|Immediate;INB|Inbound;INBO|Inboard;'
+      'INCREM|Increment;INIT|Initialization;INOP|Inoperative;INR|Inner;INST|Instrument;'
+      'INTCP|Intercept;INV|Inverter;IP|Intermediate Pressure;IPC|Intermediate Pressure Check valve;'
+      'IPPU|Instrumentation Position Pick-off Unit;IR|Inertial Reference;'
+      'IRS|Inertial Reference System;ISA|International Standard Atmosphere;'
+      'ISDU|Initial System Display Unit;ISIS|Integrated Standby Instrument System;ISOL|Isolation;'
+      'ISPSS|In Seat Power Supply System;L/G|Landing Gear;LAF|Load Alleviation Function;'
+      'LAT|Latitude;LAT REV|Lateral Revision;LAV|Lavatory;LCD|Liquid Crystal Display;'
+      'LCN|Load Classification Number;LDA|Landing Distance Available / Localizer Directional Aid;'
+      'LDG|Landing;LDS|Laptop Docking Station;LED|Light Emitting Diode;'
+      'LEDU|List of Effective Documentary Units;'
+      'LEOEB|List of Effective Operations Engineering Bulletins;'
+      'LESS|List of Effective Section/Subsections;LF|Low Frequency;'
+      'LGCIU|Landing Gear Control Interface Unit;LGPIU|Landing Gear Position Indicator Unit;'
+      'LH|Right-Hand / Left-Hand;LIM|Limitation;LIS|Localizer Inertial Smoothing;LK|Lock;'
+      'LL|Latitude/Longitude;LLS|Left-Line Select key;LO|Low;LOC|Localizer;LONG|Longitude;'
+      'LP|Low Pressure;LRRA|Low Range Radio Altimeter;LRU|Line Replaceable Unit;LS|Loudspeaker;'
+      'LSK|Line Select Key;LT|Light;LTS|Load and Trim Sheet;LVL|Level;LVL/CH|Level Change;'
+      'LVR|Lever;LW|Landing Weight;MABH|Minimum Approach Break-off Height;'
+      'MAC|Mean Aerodynamic Chord;MAG|Magnetic;MAG DEC|Magnetic Declination;'
+      'MAG VAR|Magnetic Variation;MAINT|Maintenance;MAN|Manual;MAP|Missed Approach Point;'
+      'MAX|Maximum;MAX CLB|Maximum Climb;MAX DES|Maximum Descent;MAX END|Maximum Endurance;'
+      'MC|Master Caution;MCDU|Multipurpose Control and Display Unit;'
+      'MCT|Maximum Continuous Thrust;MCU|Modular Concept Unit;MDA|Minimum Descent Altitude;'
+      'MDDU|Multifunction Disk Drive Unit;MDH|Minimum Descent Height;MECH|Mechanic;'
+      'MEA|Minimum En Route Altitude;MED|Medium;MEL|Minimum Equipment List;'
+      'MFA|Memorized Fault Annunciator;MIN|Minimum;MKR|Marker;MLA|Maneuver Load Alleviation;'
+      'MLS|Microwave Landing System;MLW|Maximum Landing Weight;MM|Middle Marker;'
+      'MMEL|Master Minimum Equipment List;MMO|Maximum Operating Mach;MMR|Multi Mode Receiver;'
+      'MN|Mach number;MORA|Minimum Off Route Altitude;'
+      'MRIU|Maintenance and Recording Interface Unit;MSA|Minimum Safe Altitude;MSG|Message;'
+      'MSL|Mean Sea Level;MSU|Mode Selector Unit;MTBF|Mean Time Between Failure;'
+      'MTOW|Maximum Takeoff Weight;MZFW|Maximum Zero Fuel Weight;N/A|Not Applicable;'
+      'NA|Not Applicable;N1|Low Pressure Rotor Speed (in %);N2|High Pressure Rotor Speed (in %);'
+      'NACA|National Advisory Committee for Aeronautics;NAI|Engine Nacelle Anti-Ice;'
+      'NAV|Navigation;NAVAID|Navigation Aid;NCD|Non Computed Data;ND|Navigation Display;'
+      'NDB|Non Directional Beacon;NLG|Nose Landing Gear;NORM|Normal;NW|Nosewheel;'
+      'NWS|Nosewheel Steering;O/P|Output;OANS|On-board Airport Navigation System;'
+      'OAT|Outside Air Temperature;OBRM|On Board Replaceable Module;'
+      'OEB|Operations Engineering Bulletin;OFF/R|Off Reset;OFST|Offset;'
+      'OIS|Onboard Information System;OIT|Onboard Information Terminal;OM|Outer Marker;OP|Open;'
+      'OPP|Opposite;OPS|Operations;OPT|Optimum;OUTB|Outbound;OUTR|Outer;OVBD|Overboard;'
+      'OVHD|Overhead;OVHT|Overheat;OVRD|Override;OVSPD|Overspeed;OXY|Oxygen;P/N|Part Number;'
+      'PN|Part Number;PA|Passenger Address;P-ALT|Profile Altitude;PAX|Passenger;'
+      'PBE|Portable Breathing Equipment;P-CLB|Profile Climb;PCU|Power Control Unit;'
+      'P-DES|Profile Descent;PDB|Performance Data Base;PDU|Pilot Display Unit;PERF|Performance;'
+      'PES|Passenger Entertainment System;PF|Pilot Flying;PFC|Porous Friction Course;'
+      'PFD|Primary Flight Display;PHC|Probes Heat Computer;P-MACH|Profile Mach;'
+      'PM|Pilot Monitoring;PNL|Panel;POB|Pressure Off Brake;POS|Position;PPOS|Present Position;'
+      'PPU|Position Pick-off Unit;PR|Pressure;PRED|Prediction;PRESS|Pressure, Pressurization;'
+      'PROC|Procedure;PROC T|Procedure Turn;PROF|Profile;PROG|Progress;PROTEC|Protection;'
+      'P-SPEED|Profile Speed;PSL|Product Structure Level;PSU|Passenger Service Unit;PT|Point;'
+      'PTR|Printer;PTT|Push To Talk;PTU|Power Transfer Unit (Hydraulic);PVI|Paravisual Indicator;'
+      'PWR|Power;PWS|Predictive Windshear System;QAR|Quick Access Recorder;'
+      'QFE|Field Elevation Atmosphere Pressure;QFU|Runway Heading;'
+      'QNE|Sea Level Standard Atmosphere Pressure (1013 hPa);QNH|Sea Level Atmosphere Pressure;'
+      'QRH|Quick Reference Handbook;QT|Quart (US);QTY|Quantity;R|Radio/Inertial;'
+      'RA|Radio Altimeter / Resolution Advisory;RACC|Rotor Active Clearance Control;RAD|Radio;'
+      'RAIM|Receiver Autonomous Integrity Monitoring;RAT|Ram Air Turbine;RATC|Remote ATC Box;'
+      'RCDR|Recorder;RCL|Recall;RCVR|Receiver;REAC|Reactive;REC|Recommended;RED|Reduction;'
+      'REG|Regulation;REL|Release;REV|Reverse;RH|Right-Hand;RLSK|Right Line Select Key;'
+      'RMI|Radio Magnetic Indicator;RMP|Radio Management Panel;RNAV|Area Navigation;RNG|Range;'
+      'RNP|Required Navigation Performance;ROP|Runway Overrun Protection;'
+      'ROPS|Runway Overrun Prevention System;ROW|Runway Overrun Warning;'
+      'RPCU|Residual Pressure Control Unit;RPM|Revolution Per Minute;RPTG|Repeating;'
+      'RQRD|Required;RSV|Reserves;RTE|Route;RTL|Rudder Travel Limit;RTO|Rejected Takeoff;'
+      'RTOW|Regulatory Takeoff Weight;RUD|Rudder;RVSM|Reduced Vertical Separation Minimum;'
+      'RWY|Runway;S|South;S/C|Step Climb;S/D|Step Descent / Shut Down;S/F|Slats/Flaps;'
+      'S/N|Serial Number;SN|Serial Number;'
+      'SAAAR|Special Aircrew and Aircraft Authorization Required;SAT|Static Air Temperature;'
+      'SATCOM|Satellite Communication;SC|Single Chime;SCP|Software Control Panel;'
+      'SD|System Display;SDAC|System Data Acquisition Concentrator;'
+      'SDCU|Smoke Detection Control Unit;SDF|Simplified Directional Facility;'
+      'SEC|Spoiler Elevator Computer;SEL|Selector;SFCC|Slat/Flap Control Computer;'
+      'SFE|Seller-Furnished Equipment;SID|Standard Instrument Departure;SIM|Simulation;SLT|Slat;'
+      'SPD|Speed;SPD LIM|Speed Limit;SPLR|Spoiler;SRS|Speed Reference System;'
+      'STAR|Standard Terminal Arrival Route;STAT|Static;STAT INV|Static Inverter;STBY|Standby;'
+      'STD|Standard;STEER|Steering;STRG|Steering;STS|Status;SWTG|Switching;SYNC|Synchronize;'
+      'SYS|System;T.O|Takeoff;T/O|Takeoff;TO|Takeoff;T/C|Top of Climb;T/D|Top of Descent;'
+      'TA|Traffic Advisory;TAC|Taxiing Aid Camera;TACAN|Tactical Air Navigation;TACT|Tactical;'
+      'TAS|True Air Speed;TAT|Total Air Temperature;TAU|Time to intercept;'
+      'TAWS|Terrain Awareness and Warning System;TBC|To Be Confirmed;TBD|To Be Determined;'
+      'TCAS|Traffic Alert and Collision Avoidance System;TDU|Temporary Documentary Unit;'
+      'TEMP|Temperature;TFTS|Terrestrial Flight Telephone System;TGT|Target;THR|Thrust;'
+      'THS|Trimmable Horizontal Stabilizer;TK|Tank / Track angle;TKE|Track Angle Error;'
+      'TLA|Throttle Lever Angle;TLU|Travel Limitation Unit;TMR|Timer;TOGA|Takeoff-Go-Around;'
+      'TOGW|Takeoff Gross Weight;TOW|Takeoff Weight;T-P|Turn Point;'
+      'TPIS|Tire Pressure Indicating System;TR|Transformer Rectifier;T-R|Transmitter-Receiver;'
+      'TRANS|Transition;TRK|Track;TROPO|Tropopause;TRU|Transformer Rectifier Unit;TRV|Travel;'
+      'TSM|Trouble Shooting Manual;TTG|Time to Go;TVMC|Minimum Control Speed Temperature;'
+      'TWY|Taxiway;UFD|Unit Fault Data;ULB|Underwater Locator Beacon;UNLK|Unlock;UP|Up, Upper;'
+      'UTC|Universal Coordinated Time;V/S|Vertical Speed;V1|Decision Speed;'
+      'V2|Takeoff Safety Speed;VAPP|Approach Speed;VBV|Variable Bypass Valve;'
+      'VC|Calibrated airspeed;VDEV|Vertical Deviation;VEL|Velocity;VERT|Vertical;'
+      'VERT REV|Vertical Revisor;VFE|Maximum Speed for each Flap configuration;VFEN|IVFE Next;'
+      'VFTO|Final Takeoff Speed;VHF|Very High Frequency;VHV|Very High Voltage;VIB|Vibration;'
+      'VIP|Vertical Intersection Point;VLE|Maximum Landing Gear Extended Speed;'
+      'VLS|Lowest Selectable Speed;VLV|Valve;VM|Maneuvering Speed;VMAX|Maximum Allowable Speed;'
+      'VMCA|Minimum Control Speed in the Air;VMCG|Minimum Control Speed on Ground;'
+      'VMCL|Minimum Control Speed at Landing;VMIN|Minimum Operating Speed;'
+      'VMO|Maximum Operating Speed;VMU|Minimum Unstick Speed;VOR|VHF Omnidirectional Range;'
+      'VOR-D|VOR-DME;VR|Rotation Speed;VREF|Landing Reference Speed;VSI|Vertical Speed Indicator;'
+      'VSV|Variable Stator Vane;VU|Visual Unit;WAI|Wing Anti-Ice;WARN|Warning;'
+      'WBC|Weight and Balance Computer;WBS|Weight and Balance System;'
+      'WGD|Windshield Guidance Display;WHC|Window Heat Computer;WNDW|Window;WPT|Waypoint;'
+      'WSHLD|Windshield;WT|Weight;WTB|Wing Tip Brake;WXR|Weather Radar;XBLD|Crossbleed;'
+      'XCVR|Transceiver;XFR|Transfer;XMTR|Transmitter;XPDR|Transponder;XTK|Crosstrack Error;'
+      'ZFCG|Zero Fuel Center of Gravity;ZFW|Zero Fuel Weight;'
+      'ZFWCG|Zero Fuel Weight Center of Gravity field';
 }
